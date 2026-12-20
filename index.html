@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amogh Tyagi, Backend &amp; Systems Engineer</title>
+  <meta name="description" content="Amogh Tyagi, backend and systems engineer. Go projects: tablediff, whence, Coalesce, and an HTTP rate limiter.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Amogh Tyagi</h1>
+      <p class="role">Backend &amp; Systems Engineer</p>
+      <p class="meta">B.Tech, Electronics and Communication Engineering '27, JIIT Noida</p>
+      <p>I build backend systems, mostly in Go. My projects cover Postgres data diffing, AI-agent tooling, an LLM gateway, and rate limiting.</p>
+      <nav aria-label="Links">
+        <a href="https://github.com/Amag1n3">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi">DEV</a>
+        <a href="https://x.com/TyagiAmogh">X</a>
+        <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
+      </nav>
+    </header>
+
+    <section aria-labelledby="projects">
+      <h2 id="projects">Projects</h2>
+
+      <article>
+        <div class="row">
+          <h3><a href="https://github.com/Amag1n3/tablediff">tablediff</a></h3>
+          <span class="stack">Go, Postgres</span>
+        </div>
+        <p>Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
+        <ul>
+          <li>Benchmarked on 10M-row tables at up to ~3x faster than reladiff, another data-diff tool, depending on the case.</li>
+          <li>Found 0 false positives and 0 misses across ~2M differences planted in 900 randomized test cases.</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="row">
+          <h3><a href="https://github.com/Amag1n3/whence">whence</a></h3>
+          <span class="stack">Go, stdlib only</span>
+        </div>
+        <p>Keeps track of why important code was written that way, for AI agents and reviewers.</p>
+        <ul>
+          <li>Tracks whether each recorded reason is still intact, moved, changed, or has lost its code, and shows it to an AI agent before an edit in 6.3&nbsp;ms.</li>
+          <li>If the check fails it never blocks the agent. CI fails only when a change damages a recorded reason.</li>
+          <li>Raised the share of collected records that are genuine decisions from ~26% to ~54%. Records are reviewed by hand, and sessions and secrets are never recorded.</li>
+        </ul>
+        <p class="links"><a href="https://whence.fyi">whence.fyi</a></p>
+      </article>
+
+      <article>
+        <div class="row">
+          <h3><a href="https://github.com/Amag1n3/Coalesce">Coalesce</a></h3>
+          <span class="stack">Go LLM gateway</span>
+        </div>
+        <p>Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
+        <ul>
+          <li>Built a circuit breaker that stops sending requests to a failing provider. Its check takes 6.3&nbsp;ns with 0 memory allocations, and bad requests fail right away instead of being retried.</li>
+          <li>Made repeated queries ~600x faster (380&nbsp;ms to 0.6&nbsp;ms) by caching identical requests. Switched off a cache for similar questions after an A/B test showed it gave wrong answers.</li>
+        </ul>
+      </article>
+
+      <article>
+        <div class="row">
+          <h3><a href="https://github.com/Amag1n3/rate-limiter">HTTP Rate Limiter</a></h3>
+          <span class="stack">Go middleware</span>
+        </div>
+        <p>A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
+        <ul>
+          <li>Benchmarked two limiting methods at 74&nbsp;ns and 57&nbsp;ns per check, with 0 memory allocations. Passes Go's race detector, and benchmarks run in CI.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience">Experience</h2>
+      <div class="row">
+        <h3>Software Engineering Intern, Sama (ODRWays)</h3>
+        <span class="date">Jun 2026 &ndash; Oct 2026</span>
+      </div>
+      <p class="meta">Node.js, Express, MongoDB</p>
+      <p>Built and deployed user-facing products for live online dispute resolution, writing both the UI and the backend. Built an audit-friendly case-labeling path across 1,252,259 cases. Also built the SMS-link flow that shows respondents a plain view of their options, secured with OTP ownership verification and rate-limited per case.</p>
+    </section>
+
+    <section aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <ul class="plain">
+        <li><a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969">Building a Production WebSocket Chat Server in Go &mdash; What I Learned</a></li>
+        <li><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go</a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills">Skills</h2>
+      <dl>
+        <dt>Languages</dt><dd>Go, SQL, JavaScript</dd>
+        <dt>Backend</dt><dd>Node.js, Express, MongoDB, PostgreSQL, Redis</dd>
+        <dt>Systems</dt><dd>REST APIs, concurrency (goroutines), idempotent dual-writes, rate limiting, circuit breakers, OAuth 2.0</dd>
+        <dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, go test -race and -bench in CI</dd>
+      </dl>
+    </section>
+
+    <footer>
+      <p><a href="mailto:amoghtyagi22092005@gmail.com">amoghtyagi22092005@gmail.com</a></p>
+    </footer>
+  </main>
+</body>
+</html>
