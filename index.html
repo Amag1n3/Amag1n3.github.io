@@ -3,110 +3,357 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Amogh Tyagi, Backend &amp; Systems Engineer</title>
-  <meta name="description" content="Amogh Tyagi, backend and systems engineer. Go projects: tablediff, whence, Coalesce, and an HTTP rate limiter.">
+  <title>Amogh Tyagi — Backend &amp; Systems Engineer</title>
+  <meta name="description" content="Amogh Tyagi builds backend systems, mostly in Go: tablediff, whence, Coalesce, and an HTTP rate limiter. Software Engineering Intern at Sama (ODRWays), Jun–Oct 2026.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F3EE">
+  <meta property="og:title" content="Amogh Tyagi — Backend &amp; Systems Engineer">
+  <meta property="og:description" content="Backend systems built to fail loudly and stay fast. Go projects, production work at Sama, and a short errata.">
+  <meta property="og:url" content="https://amag1n3.github.io/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Amogh Tyagi</h1>
-      <p class="role">Backend &amp; Systems Engineer</p>
-      <p class="meta">B.Tech, Electronics and Communication Engineering '27, JIIT Noida</p>
-      <p>I build backend systems, mostly in Go. My projects cover Postgres data diffing, AI-agent tooling, an LLM gateway, and rate limiting.</p>
-      <nav aria-label="Links">
-        <a href="https://github.com/Amag1n3">GitHub</a>
-        <a href="https://www.linkedin.com/in/amag1n3">LinkedIn</a>
-        <a href="https://dev.to/amogh_tyagi">DEV</a>
-        <a href="https://x.com/TyagiAmogh">X</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="mark" href="#top" aria-label="Amogh Tyagi, back to top">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="mark-meta">Noida, IN · B.Tech ECE '27</span>
+      </a>
+      <nav class="jump" aria-label="Sections">
+        <a href="#projects"><span class="n">01</span> Projects</a>
+        <a href="#sama"><span class="n">02</span> Sama</a>
+        <a href="#issues"><span class="n">03</span> Known Issues</a>
+        <a href="#writing"><span class="n">04</span> Writing</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <span class="theme-ico" aria-hidden="true"></span>
+        <span class="theme-label" data-when="light">Dark</span>
+        <span class="theme-label" data-when="dark">Light</span>
+      </button>
+    </div>
+    <nav class="jump jump-m" aria-label="Sections">
+      <a href="#projects"><span class="n">01</span> Projects</a>
+      <a href="#sama"><span class="n">02</span> Sama</a>
+      <a href="#issues"><span class="n">03</span> Known Issues</a>
+      <a href="#writing"><span class="n">04</span> Writing</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <span id="top"></span>
+
+    <!-- HERO -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-l">
+        <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Backend &amp; Systems · Go / Node.js / Postgres</p>
+        <h1 id="hero-title">Backend systems built to <em>fail loudly</em> and stay fast.</h1>
+        <p class="lede">I'm Amogh, a backend engineer finishing a B.Tech in Electronics and Communication at JIIT Noida. I build mostly in Go, measure before I claim, and shipped production Node.js services at Sama.</p>
+        <ul class="links">
+          <li><a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X <span aria-hidden="true">↗</span></a></li>
+          <li><a href="mailto:amoghtyagi22092005@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
+          <li><button class="copy" type="button" id="copy-email" data-email="amoghtyagi22092005@gmail.com"><span class="copy-t">Copy email</span></button></li>
+        </ul>
+      </div>
+
+      <aside class="ledger" aria-labelledby="ledger-h">
+        <div class="ledger-h">
+          <span id="ledger-h">Proof ledger</span>
+          <span class="ledger-sub">Measured · click to jump</span>
+        </div>
+        <ol class="ledger-rows">
+          <li><a href="#coalesce"><span class="k">01</span><span class="v"><b>6.3 ns</b> · <b>0 B/op</b></span><span class="d">Coalesce · circuit breaker check</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#limiter"><span class="k">02</span><span class="v"><b>57–74 ns</b> · <b>0 B/op</b></span><span class="d">HTTP Rate Limiter · per check</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#tablediff"><span class="k">03</span><span class="v"><b>0 misses</b> / ~2M diffs</span><span class="d">tablediff · 900 randomized cases</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#whence"><span class="k">04</span><span class="v"><b>6.3 ms</b> pre-edit</span><span class="d">whence · context before an edit</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#proposal"><span class="k">05</span><span class="v">29s → <b>~2.5s</b></span><span class="d">Sama · Proposal AI generation</span><span class="ar" aria-hidden="true">↓</span></a></li>
+        </ol>
+      </aside>
+    </section>
+
+    <!-- 01 PROJECTS -->
+    <section class="sec wrap" id="projects" aria-labelledby="projects-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>01</span> / 04</p>
+        <h2 id="projects-h">Selected systems</h2>
+        <p class="sec-note">Four Go projects. Every number below is from a benchmark, a test run, or a review.</p>
+      </div>
+
+      <div class="grid2">
+        <article class="cell" id="tablediff">
+          <div class="cell-top"><span class="idx">01</span><span class="date">Dec 2026</span></div>
+          <h3>tablediff</h3>
+          <p class="stack">Go, Postgres</p>
+          <p class="sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
+          <dl class="metrics">
+            <div><dt>Up to <b>~3x</b> faster</dt><dd>than reladiff on 10M-row tables, depending on the case</dd></div>
+            <div><dt><b>0</b> false positives · <b>0</b> misses</dt><dd>across ~2M differences planted in 900 randomized test cases</dd></div>
+          </dl>
+          <p class="cell-links"><a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+        </article>
+
+        <article class="cell" id="whence">
+          <div class="cell-top"><span class="idx">02</span><span class="date">Jul 2026 – Sep 2026</span></div>
+          <h3>whence</h3>
+          <p class="stack">Go, stdlib only</p>
+          <p class="sum">Keeps track of why important code was written that way, for AI agents and reviewers.</p>
+          <dl class="metrics">
+            <div><dt><b>6.3 ms</b> pre-edit</dt><dd>tracks whether each reason is intact, moved, changed, or orphaned, and shows it to an agent before an edit</dd></div>
+            <div><dt>Fail-open</dt><dd>never blocks the agent; CI fails only when a change damages a recorded reason</dd></div>
+            <div><dt>~26% → <b>~54%</b></dt><dd>share of collected records that are genuine decisions; reviewed by hand, sessions and secrets never recorded</dd></div>
+          </dl>
+          <p class="cell-links"><a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a></p>
+        </article>
+
+        <article class="cell" id="coalesce">
+          <div class="cell-top"><span class="idx">03</span><span class="date">Jul 2026</span></div>
+          <h3>Coalesce</h3>
+          <p class="stack">Go LLM gateway</p>
+          <p class="sum">Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
+          <dl class="metrics">
+            <div><dt><b>6.3 ns</b> · <b>0 B/op</b></dt><dd>circuit breaker check that stops sending requests to a failing provider; bad requests fail right away instead of being retried</dd></div>
+            <div><dt><b>~600x</b> faster</dt><dd>repeated queries, 380 ms → 0.6 ms, by caching identical requests</dd></div>
+            <div><dt>Semantic cache: off</dt><dd>switched off after an A/B test showed it gave wrong answers</dd></div>
+          </dl>
+          <p class="cell-links"><a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+        </article>
+
+        <article class="cell" id="limiter">
+          <div class="cell-top"><span class="idx">04</span><span class="date">Mar 2026</span></div>
+          <h3>HTTP Rate Limiter</h3>
+          <p class="stack">Go middleware</p>
+          <p class="sum">A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
+          <dl class="metrics">
+            <div><dt>Fixed Window <b>74 ns</b></dt><dd>per check, 0 memory allocations</dd></div>
+            <div><dt>Token Bucket <b>57 ns</b></dt><dd>per check, 0 memory allocations</dd></div>
+            <div><dt><code>go test -race</code>: pass</dt><dd>benchmarks run in CI</dd></div>
+          </dl>
+          <p class="cell-links"><a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+        </article>
+      </div>
+
+      <!-- LATENCY SCALE -->
+      <figure class="scale" aria-labelledby="scale-h">
+        <figcaption class="scale-h">
+          <span id="scale-h">Latency scale <span class="muted">· log₁₀</span></span>
+          <span class="muted">Measured times, 6.3 ns → 29 s</span>
+        </figcaption>
+        <div class="scale-plot" role="list">
+          <div class="scale-axis" aria-hidden="true">
+            <span style="--x:0.0%">1 ns</span>
+            <span style="--x:9.09%">10 ns</span>
+            <span style="--x:18.18%">100 ns</span>
+            <span style="--x:27.27%">1 µs</span>
+            <span style="--x:36.36%">10 µs</span>
+            <span style="--x:45.45%">100 µs</span>
+            <span style="--x:54.55%">1 ms</span>
+            <span style="--x:63.64%">10 ms</span>
+            <span style="--x:72.73%">100 ms</span>
+            <span style="--x:81.82%">1 s</span>
+            <span style="--x:90.91%">10 s</span>
+            <span style="--x:100.0%">100 s</span>
+          </div>
+          <div class="scale-line" aria-hidden="true"></div>
+          <button class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce breaker</span></button>
+          <button class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-href="#limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
+          <button class="pt" role="listitem" type="button" style="--x:17.0%; --lane:2" data-href="#limiter"><i></i><span class="pt-l"><b>74 ns</b> Fixed Window</span></button>
+          <button class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Coalesce cache hit</span></button>
+          <button class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-href="#whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence pre-edit</span></button>
+          <button class="pt" role="listitem" type="button" style="--x:85.4%; --lane:0" data-href="#proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
+          <button class="pt pt-ghost" role="listitem" type="button" style="--x:95.1%; --lane:1" data-href="#proposal"><i></i><span class="pt-l end"><s>29 s</s> before</span></button>
+        </div>
+        <div class="scale-m">
+          <div class="scale-m-axis" aria-hidden="true"><i class="ln"></i><b class="tk" style="--x:0%"></b><b class="tk" style="--x:27.27%"></b><b class="tk" style="--x:54.55%"></b><b class="tk" style="--x:81.82%"></b><b class="tk" style="--x:100%"></b><em class="mk" style="--x:7.3%"></em><em class="mk" style="--x:16.0%"></em><em class="mk" style="--x:17.0%"></em><em class="mk" style="--x:52.5%"></em><em class="mk" style="--x:61.8%"></em><em class="mk" style="--x:85.4%"></em><em class="mk ghost" style="--x:95.1%"></em></div>
+          <div class="scale-m-ticks" aria-hidden="true"><span style="--x:0%">1 ns</span><span style="--x:27.27%">1 µs</span><span style="--x:54.55%">1 ms</span><span style="--x:81.82%">1 s</span><span style="--x:100%">100 s</span></div>
+        </div>
+        <ol class="scale-list">
+          <li><a href="#coalesce"><b>6.3 ns</b><span>Coalesce circuit breaker check</span></a></li>
+          <li><a href="#limiter"><b>57 ns</b><span>Token Bucket per check</span></a></li>
+          <li><a href="#limiter"><b>74 ns</b><span>Fixed Window per check</span></a></li>
+          <li><a href="#coalesce"><b>0.6 ms</b><span>Coalesce cache hit (from 380 ms)</span></a></li>
+          <li><a href="#whence"><b>6.3 ms</b><span>whence pre-edit check</span></a></li>
+          <li><a href="#proposal"><b>~2.5&nbsp;s</b><span>Proposal AI generation (from 29&nbsp;s)</span></a></li>
+        </ol>
+      </figure>
+    </section>
+
+    <!-- 02 SAMA -->
+    <section class="sec wrap" id="sama" aria-labelledby="sama-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>02</span> / 04</p>
+        <h2 id="sama-h">Production work · Sama (ODRWays)</h2>
+        <p class="sec-note">Live online dispute resolution for loan / recovery cases.</p>
+      </div>
+      <div class="role-bar">
+        <span class="role-t">Software Engineering Intern</span>
+        <span>Jun 2026 – Oct 2026</span>
+        <span>Node.js, Express, MongoDB</span>
+        <span>Bangalore / Remote</span>
+      </div>
+
+      <div class="grid2">
+        <article class="cell" id="tags">
+          <div class="cell-top"><span class="idx">02.1</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Tags</h3>
+          <p class="sum">Census first, build second: an audit-friendly labeling path.</p>
+          <dl class="metrics">
+            <div><dt><b>215</b> live tags vs ~20 in the spec</dt><dd>found across 1,252,259 cases, reversing a month of planned work</dd></div>
+            <div><dt><b>~3,300</b> case-label pairs · <b>0</b> case documents rewritten</dt><dd>built and deployed a dual-write: a names array plus an immutable event log</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="onboarding">
+          <div class="cell-top"><span class="idx">02.2</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Respondent Onboarding Flow</h3>
+          <p class="sum">Built and deployed the UI and backend for the SMS-link flow that turns dense legal notices into a plain view of options and next steps.</p>
+          <dl class="metrics">
+            <div><dt>OTP per <code>caseId</code></dt><dd>ownership verification rate-limited per caseId to block phone-number enumeration</dd></div>
+            <div><dt>Fails loudly</dt><dd>the ownership check always runs, and consent fails loudly, never a silent 200</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="proposal">
+          <div class="cell-top"><span class="idx">02.3</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Proposal AI</h3>
+          <p class="sum">Faster generation, same contract.</p>
+          <dl class="metrics">
+            <div><dt>29s → <b>~2.5s</b></dt><dd>generation latency cut without changing the contract</dd></div>
+            <div><dt><b>15/16</b> correct · <b>5/5</b> held</dt><dd>real proposals correct; prompt-injection probes held; backed by 25 DB-free tests</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="sidebar">
+          <div class="cell-top"><span class="idx">02.4</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Sidebar Search</h3>
+          <p class="sum">Case search that degrades on a miss: exact → contains → fuzzy.</p>
+          <dl class="metrics">
+            <div><dt><b>20</b> req/min/user</dt><dd>search capped per user</dd></div>
+            <div><dt>Masked · <b>23</b> languages</dt><dd>email and phone masked in results</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 KNOWN ISSUES -->
+    <section class="sec wrap" id="issues" aria-labelledby="issues-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>03</span> / 04</p>
+        <h2 id="issues-h">Known issues &amp; caveats</h2>
+        <p class="sec-note">Errata, self-reported. Triage is honest; fixes are not promised.</p>
+      </div>
+
+      <div class="errata">
+        <div class="err-tools" role="group" aria-label="Filter issues by status">
+          <span class="err-tools-l">Filter</span>
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="cnt">5</span></button>
+          <button type="button" class="chip" data-filter="open" aria-pressed="false">Unresolved <span class="cnt">4</span></button>
+          <button type="button" class="chip" data-filter="resolved" aria-pressed="false">Resolved <span class="cnt">1</span></button>
+        </div>
+        <div class="err-head" aria-hidden="true"><span>ID</span><span>Issue</span><span>Status</span></div>
+        <ol class="err-list">
+          <li class="err" data-state="open">
+            <span class="err-id">ERR-01</span>
+            <div class="err-b"><h3>Hardware illiteracy</h3><p>B.Tech in Electronics &amp; Communication Engineering. Still can't fix your Wi-Fi router; will happily debug your distributed rate limiter.</p></div>
+            <span class="tag tag-wont">Wontfix</span>
+          </li>
+          <li class="err" data-state="open">
+            <span class="err-id">ERR-02</span>
+            <div class="err-b"><h3>Premature benchmark obsession</h3><p>Will spend three hours shaving 12 ns off a hot path before deciding what to eat for dinner.</p></div>
+            <span class="tag">By design</span>
+          </li>
+          <li class="err" data-state="resolved">
+            <span class="err-id">ERR-03</span>
+            <div class="err-b"><h3>Semantic cache hostility</h3><p>Killed my own semantic cache in Coalesce after an A/B test proved it returned confident nonsense. Still don't trust vector similarity for exact answers.</p></div>
+            <span class="tag tag-ok">Resolved (with grudge)</span>
+          </li>
+          <li class="err" data-state="open">
+            <span class="err-id">ERR-04</span>
+            <div class="err-b"><h3>Allocation snobbery</h3><p>Holds irrationally strong opinions about <code>0 B/op</code> and zero patience for endpoints that return HTTP 200 on failure.</p></div>
+            <span class="tag tag-open">Open</span>
+          </li>
+          <li class="err" data-state="open">
+            <span class="err-id">ERR-05</span>
+            <div class="err-b"><h3>Football takes</h3><p>My football opinions on <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a> are considerably less benchmarked—and less race-free—than my Go code.</p></div>
+            <span class="tag">Unbenchmarked</span>
+          </li>
+        </ol>
+        <div class="err-foot">
+          <span class="muted">Found something I missed?</span>
+          <a href="mailto:amoghtyagi22092005@gmail.com?subject=Bug%20report%3A%20Amogh">[File a new issue <span aria-hidden="true">↗</span>]</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 WRITING -->
+    <section class="sec wrap" id="writing" aria-labelledby="writing-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>04</span> / 04</p>
+        <h2 id="writing-h">Writing, stack &amp; education</h2>
+        <p class="sec-note">Two articles on DEV, the tools I reach for, and where I study.</p>
+      </div>
+
+      <div class="two">
+        <div class="two-l">
+          <h3 class="sub-h">Writing <span class="muted">· dev.to/amogh_tyagi</span></h3>
+          <ol class="arts">
+            <li><a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969" target="_blank" rel="noopener"><span class="date">Apr 2026</span><span class="art-t">Building a Production WebSocket Chat Server in Go — What I Learned</span><span class="ar" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i" target="_blank" rel="noopener"><span class="date">Apr 2026</span><span class="art-t">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go</span><span class="ar" aria-hidden="true">↗</span></a></li>
+          </ol>
+
+          <h3 class="sub-h">Education</h3>
+          <div class="edu">
+            <div class="edu-top"><span class="edu-n">Jaypee Institute of Information Technology, Noida</span><span class="date">Aug 2023 – May 2027</span></div>
+            <p>B.Tech, Electronics and Communication Engineering</p>
+          </div>
+        </div>
+
+        <div class="two-r">
+          <h3 class="sub-h">Toolkit</h3>
+          <dl class="kit">
+            <div><dt>Languages</dt><dd>Go, SQL, JavaScript</dd></div>
+            <div><dt>Backend</dt><dd>Node.js, Express, MongoDB, PostgreSQL, Redis</dd></div>
+            <div><dt>Systems</dt><dd>REST APIs, concurrency (goroutines), idempotent dual-writes, rate limiting, circuit breakers, OAuth 2.0</dd></div>
+            <div><dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, <code>go test -race</code> and <code>-bench</code> in CI</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2026 Amogh Tyagi</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
+        <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
       </nav>
-    </header>
+      <span class="foot-colo">Static HTML/CSS/JS · zero build step</span>
+    </div>
+  </footer>
 
-    <section aria-labelledby="projects">
-      <h2 id="projects">Projects</h2>
-
-      <article>
-        <div class="row">
-          <h3><a href="https://github.com/Amag1n3/tablediff">tablediff</a></h3>
-          <span class="stack">Go, Postgres</span>
-        </div>
-        <p>Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
-        <ul>
-          <li>Benchmarked on 10M-row tables at up to ~3x faster than reladiff, another data-diff tool, depending on the case.</li>
-          <li>Found 0 false positives and 0 misses across ~2M differences planted in 900 randomized test cases.</li>
-        </ul>
-      </article>
-
-      <article>
-        <div class="row">
-          <h3><a href="https://github.com/Amag1n3/whence">whence</a></h3>
-          <span class="stack">Go, stdlib only</span>
-        </div>
-        <p>Keeps track of why important code was written that way, for AI agents and reviewers.</p>
-        <ul>
-          <li>Tracks whether each recorded reason is still intact, moved, changed, or has lost its code, and shows it to an AI agent before an edit in 6.3&nbsp;ms.</li>
-          <li>If the check fails it never blocks the agent. CI fails only when a change damages a recorded reason.</li>
-          <li>Raised the share of collected records that are genuine decisions from ~26% to ~54%. Records are reviewed by hand, and sessions and secrets are never recorded.</li>
-        </ul>
-        <p class="links"><a href="https://whence.fyi">whence.fyi</a></p>
-      </article>
-
-      <article>
-        <div class="row">
-          <h3><a href="https://github.com/Amag1n3/Coalesce">Coalesce</a></h3>
-          <span class="stack">Go LLM gateway</span>
-        </div>
-        <p>Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
-        <ul>
-          <li>Built a circuit breaker that stops sending requests to a failing provider. Its check takes 6.3&nbsp;ns with 0 memory allocations, and bad requests fail right away instead of being retried.</li>
-          <li>Made repeated queries ~600x faster (380&nbsp;ms to 0.6&nbsp;ms) by caching identical requests. Switched off a cache for similar questions after an A/B test showed it gave wrong answers.</li>
-        </ul>
-      </article>
-
-      <article>
-        <div class="row">
-          <h3><a href="https://github.com/Amag1n3/rate-limiter">HTTP Rate Limiter</a></h3>
-          <span class="stack">Go middleware</span>
-        </div>
-        <p>A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
-        <ul>
-          <li>Benchmarked two limiting methods at 74&nbsp;ns and 57&nbsp;ns per check, with 0 memory allocations. Passes Go's race detector, and benchmarks run in CI.</li>
-        </ul>
-      </article>
-    </section>
-
-    <section aria-labelledby="experience">
-      <h2 id="experience">Experience</h2>
-      <div class="row">
-        <h3>Software Engineering Intern, Sama (ODRWays)</h3>
-        <span class="date">Jun 2026 &ndash; Oct 2026</span>
-      </div>
-      <p class="meta">Node.js, Express, MongoDB</p>
-      <p>Built and deployed user-facing products for live online dispute resolution, writing both the UI and the backend. Built an audit-friendly case-labeling path across 1,252,259 cases. Also built the SMS-link flow that shows respondents a plain view of their options, secured with OTP ownership verification and rate-limited per case.</p>
-    </section>
-
-    <section aria-labelledby="writing">
-      <h2 id="writing">Writing</h2>
-      <ul class="plain">
-        <li><a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969">Building a Production WebSocket Chat Server in Go &mdash; What I Learned</a></li>
-        <li><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go</a></li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="skills">
-      <h2 id="skills">Skills</h2>
-      <dl>
-        <dt>Languages</dt><dd>Go, SQL, JavaScript</dd>
-        <dt>Backend</dt><dd>Node.js, Express, MongoDB, PostgreSQL, Redis</dd>
-        <dt>Systems</dt><dd>REST APIs, concurrency (goroutines), idempotent dual-writes, rate limiting, circuit breakers, OAuth 2.0</dd>
-        <dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, go test -race and -bench in CI</dd>
-      </dl>
-    </section>
-
-    <footer>
-      <p><a href="mailto:amoghtyagi22092005@gmail.com">amoghtyagi22092005@gmail.com</a></p>
-    </footer>
-  </main>
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="script.js" defer></script>
 </body>
 </html>
