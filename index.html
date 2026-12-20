@@ -34,6 +34,7 @@
       <a class="mark" href="#top" aria-label="Amogh Tyagi, back to top">
         <span class="mark-name">Amogh Tyagi</span>
         <span class="dot" aria-hidden="true"></span>
+        <svg class="signal" viewBox="0 0 64 14" aria-hidden="true" focusable="false"><path class="sig-base" d="M0 7h64"/><path class="sig-trace" d="M0 7h10l3-5 3 10 3-5h9l3-5 3 10 3-5h27"/></svg>
         <span class="mark-meta">Noida, IN · B.Tech ECE '27</span>
       </a>
       <nav class="jump" aria-label="Sections">
@@ -95,59 +96,56 @@
       <div class="sec-h">
         <p class="sec-n"><span>01</span> / 04</p>
         <h2 id="projects-h">Selected systems</h2>
-        <p class="sec-note">Four Go projects. Every number below is from a benchmark, a test run, or a review.</p>
+        <p class="sec-note">Four Go projects. Each deep dive covers the architecture, the trade-offs, and an interactive model.</p>
       </div>
 
       <div class="grid2">
         <article class="cell" id="tablediff">
           <div class="cell-top"><span class="idx">01</span><span class="date">Dec 2026</span></div>
-          <h3>tablediff</h3>
+          <h3><a href="/projects/tablediff/">tablediff</a></h3>
           <p class="stack">Go, Postgres</p>
           <p class="sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
-          <dl class="metrics">
-            <div><dt>Up to <b>~3x</b> faster</dt><dd>than reladiff on 10M-row tables, depending on the case</dd></div>
-            <div><dt><b>0</b> false positives · <b>0</b> misses</dt><dd>across ~2M differences planted in 900 randomized test cases</dd></div>
-          </dl>
-          <p class="cell-links"><a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+          <ul class="hl">
+            <li><b>Up to ~3x faster</b> than reladiff on 10M-row tables, depending on the case</li>
+            <li><b>0 false positives · 0 misses</b> across ~2M planted differences in 900 randomized cases</li>
+          </ul>
+          <p class="cell-links"><a class="dd" href="/projects/tablediff/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
         </article>
 
         <article class="cell" id="whence">
           <div class="cell-top"><span class="idx">02</span><span class="date">Jul 2026 – Sep 2026</span></div>
-          <h3>whence</h3>
+          <h3><a href="/projects/whence/">whence</a></h3>
           <p class="stack">Go, stdlib only</p>
           <p class="sum">Keeps track of why important code was written that way, for AI agents and reviewers.</p>
-          <dl class="metrics">
-            <div><dt><b>6.3 ms</b> pre-edit</dt><dd>tracks whether each reason is intact, moved, changed, or orphaned, and shows it to an agent before an edit</dd></div>
-            <div><dt>Fail-open</dt><dd>never blocks the agent; CI fails only when a change damages a recorded reason</dd></div>
-            <div><dt>~26% → <b>~54%</b></dt><dd>share of collected records that are genuine decisions; reviewed by hand, sessions and secrets never recorded</dd></div>
-          </dl>
-          <p class="cell-links"><a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a></p>
+          <ul class="hl">
+            <li><b>6.3 ms</b> to show an agent the recorded reasons before an edit · fail-open</li>
+            <li><b>~26% → ~54%</b> share of collected records that are genuine decisions</li>
+          </ul>
+          <p class="cell-links"><a class="dd" href="/projects/whence/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a></p>
         </article>
 
         <article class="cell" id="coalesce">
           <div class="cell-top"><span class="idx">03</span><span class="date">Jul 2026</span></div>
-          <h3>Coalesce</h3>
+          <h3><a href="/projects/coalesce/">Coalesce</a></h3>
           <p class="stack">Go LLM gateway</p>
           <p class="sum">Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
-          <dl class="metrics">
-            <div><dt><b>6.3 ns</b> · <b>0 B/op</b></dt><dd>circuit breaker check that stops sending requests to a failing provider; bad requests fail right away instead of being retried</dd></div>
-            <div><dt><b>~600x</b> faster</dt><dd>repeated queries, 380 ms → 0.6 ms, by caching identical requests</dd></div>
-            <div><dt>Semantic cache: off</dt><dd>switched off after an A/B test showed it gave wrong answers</dd></div>
-          </dl>
-          <p class="cell-links"><a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+          <ul class="hl">
+            <li><b>6.3 ns · 0 B/op</b> circuit breaker check; bad requests fail right away</li>
+            <li><b>~600x faster</b> repeated queries, 380 ms → 0.6 ms, via exact caching</li>
+          </ul>
+          <p class="cell-links"><a class="dd" href="/projects/coalesce/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
         </article>
 
         <article class="cell" id="limiter">
           <div class="cell-top"><span class="idx">04</span><span class="date">Mar 2026</span></div>
-          <h3>HTTP Rate Limiter</h3>
+          <h3><a href="/projects/rate-limiter/">HTTP Rate Limiter</a></h3>
           <p class="stack">Go middleware</p>
           <p class="sum">A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
-          <dl class="metrics">
-            <div><dt>Fixed Window <b>74 ns</b></dt><dd>per check, 0 memory allocations</dd></div>
-            <div><dt>Token Bucket <b>57 ns</b></dt><dd>per check, 0 memory allocations</dd></div>
-            <div><dt><code>go test -race</code>: pass</dt><dd>benchmarks run in CI</dd></div>
-          </dl>
-          <p class="cell-links"><a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
+          <ul class="hl">
+            <li><b>57 ns</b> Token Bucket · <b>74 ns</b> Fixed Window, per check</li>
+            <li><b>0 B/op</b> · passes <code>go test -race</code> · benchmarks run in CI</li>
+          </ul>
+          <p class="cell-links"><a class="dd" href="/projects/rate-limiter/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
         </article>
       </div>
 
@@ -173,14 +171,16 @@
             <span style="--x:100.0%">100 s</span>
           </div>
           <div class="scale-line" aria-hidden="true"></div>
-          <button class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce breaker</span></button>
-          <button class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-href="#limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
-          <button class="pt" role="listitem" type="button" style="--x:17.0%; --lane:2" data-href="#limiter"><i></i><span class="pt-l"><b>74 ns</b> Fixed Window</span></button>
-          <button class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Coalesce cache hit</span></button>
-          <button class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-href="#whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence pre-edit</span></button>
-          <button class="pt" role="listitem" type="button" style="--x:85.4%; --lane:0" data-href="#proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
-          <button class="pt pt-ghost" role="listitem" type="button" style="--x:95.1%; --lane:1" data-href="#proposal"><i></i><span class="pt-l end"><s>29 s</s> before</span></button>
+          <button data-v="6.3 ns" data-d="Coalesce · circuit breaker check" class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce breaker</span></button>
+          <button data-v="57 ns" data-d="HTTP Rate Limiter · Token Bucket per check" class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-href="#limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
+          <button data-v="74 ns" data-d="HTTP Rate Limiter · Fixed Window per check" class="pt" role="listitem" type="button" style="--x:17.0%; --lane:2" data-href="#limiter"><i></i><span class="pt-l"><b>74 ns</b> Fixed Window</span></button>
+          <button data-v="0.6 ms" data-d="Coalesce · cache hit, repeated query" class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Coalesce cache hit</span></button>
+          <button data-v="6.3 ms" data-d="whence · reasons shown before an edit" class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-href="#whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence pre-edit</span></button>
+          <button data-v="~2.5 s" data-d="Sama · Proposal AI generation" class="pt" role="listitem" type="button" style="--x:85.4%; --lane:0" data-href="#proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
+          <button data-v="29 s" data-d="Sama · Proposal AI before" class="pt pt-ghost" role="listitem" type="button" style="--x:95.1%; --lane:1" data-href="#proposal"><i></i><span class="pt-l end"><s>29 s</s> before</span></button>
+          <div class="needle" aria-hidden="true"><span class="needle-tag">—</span><i class="needle-line"></i></div>
         </div>
+        <div class="scale-readout" aria-hidden="true"><span class="ro-k">Reading</span><span class="ro-v" id="scale-readout">hover a point</span><span class="ro-d" id="scale-readout-d">7 measured times on a log scale</span></div>
         <div class="scale-m">
           <div class="scale-m-axis" aria-hidden="true"><i class="ln"></i><b class="tk" style="--x:0%"></b><b class="tk" style="--x:27.27%"></b><b class="tk" style="--x:54.55%"></b><b class="tk" style="--x:81.82%"></b><b class="tk" style="--x:100%"></b><em class="mk" style="--x:7.3%"></em><em class="mk" style="--x:16.0%"></em><em class="mk" style="--x:17.0%"></em><em class="mk" style="--x:52.5%"></em><em class="mk" style="--x:61.8%"></em><em class="mk" style="--x:85.4%"></em><em class="mk ghost" style="--x:95.1%"></em></div>
           <div class="scale-m-ticks" aria-hidden="true"><span style="--x:0%">1 ns</span><span style="--x:27.27%">1 µs</span><span style="--x:54.55%">1 ms</span><span style="--x:81.82%">1 s</span><span style="--x:100%">100 s</span></div>
@@ -349,11 +349,10 @@
         <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
       </nav>
-      <span class="foot-colo">Static HTML/CSS/JS · zero build step</span>
     </div>
   </footer>
 
   <div class="sr" aria-live="polite" id="live"></div>
-  <script src="script.js" defer></script>
+  <script src="/script.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP Rate Limiter — Amogh Tyagi</title>
+  <meta name="description" content="HTTP Rate Limiter: a Go library that protects APIs from abuse by capping how many requests each client can send.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar pbar">
+    <div class="wrap bar-in">
+      <a class="mark" href="/" aria-label="Amogh Tyagi, home">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="dot" aria-hidden="true"></span>
+        <svg class="signal" viewBox="0 0 64 14" aria-hidden="true" focusable="false"><path class="sig-base" d="M0 7h64"/><path class="sig-trace" d="M0 7h10l3-5 3 10 3-5h9l3-5 3 10 3-5h27"/></svg>
+      </a>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+      <nav class="jump" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> HTTP Rate Limiter</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <span class="theme-ico" aria-hidden="true"></span>
+        <span class="theme-label" data-when="light">Dark</span>
+        <span class="theme-label" data-when="dark">Light</span>
+      </button>
+    </div>
+    <nav class="jump jump-m pj" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> HTTP Rate Limiter</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="phero wrap" aria-labelledby="p-title">
+      <p class="crumb"><a href="/#projects">Projects</a><span aria-hidden="true">/</span><span class="idx">04</span><span>HTTP Rate Limiter</span></p>
+      <div class="ptitle">
+        <div class="ptitle-l">
+          <h1 id="p-title">HTTP Rate Limiter</h1>
+          <p class="sum">A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
+        </div>
+        <dl class="pmeta">
+        <div><dt>Date</dt><dd>Mar 2026</dd></div>
+        <div><dt>Stack</dt><dd>Go middleware</dd></div>
+        <div><dt>Source</dt><dd><a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">github.com/Amag1n3/rate-limiter <span aria-hidden="true">↗</span></a></dd></div>
+        <div><dt>Storage</dt><dd>In-memory or Redis</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt><b>57 ns</b></dt><dd>Token Bucket per check, 0 B/op (README bench: 56.72 ns/op)</dd></div><div><dt><b>74 ns</b></dt><dd>Fixed Window per check, 0 B/op (README bench: 73.74 ns/op)</dd></div><div><dt><b>0 B/op</b></dt><dd>zero allocations, including under concurrent load</dd></div><div><dt><code>go test -race</code></dt><dd>passes Go's race detector; benchmarks run in CI</dd></div></dl></section>
+    <section class="psec wrap" aria-labelledby="viz-h">
+      <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · Token Bucket vs Fixed Window</h2><p class="sec-note">Demo limits: bucket 10 tokens, +1/s · window 6 per 10 s</p></div>
+
+      <div class="viz" data-viz="limiter">
+        <div class="viz-h"><span>Per-client request checks</span><span class="muted">200 OK vs 429 Too Many Requests</span></div>
+        <div class="viz-ctl">
+          <div class="seg" role="group" aria-label="Algorithm">
+            <button class="btn" type="button" data-mode="tb" aria-pressed="false">Token Bucket</button>
+            <button class="btn" type="button" data-mode="fw" aria-pressed="false">Fixed Window</button>
+            <button class="btn" type="button" data-mode="both" aria-pressed="true">Side by side</button>
+          </div>
+          <span class="ctl-gap"></span>
+          <button class="btn pri" type="button" id="rl-one">Send 1 req</button>
+          <button class="btn" type="button" id="rl-burst">Burst ×8</button>
+          <button class="btn" type="button" id="rl-reset">Reset</button>
+        </div>
+        <div class="rl" style="--cols:2">
+          <div class="rl-pane" id="rl-tb">
+            <div class="rl-top"><h4>Token Bucket</h4><span class="ns">57 ns · 0 B/op</span></div>
+            <div class="tokens" aria-hidden="true"></div>
+            <div class="rl-meta"><span class="lvl">10 / 10 tokens</span><span class="nxt">full</span></div>
+            <div class="reqs" aria-live="polite"></div>
+            <div class="rl-count"><span>200: <b class="c-ok">0</b></span><span>429: <b class="c-no">0</b></span></div>
+          </div>
+          <div class="rl-pane" id="rl-fw">
+            <div class="rl-top"><h4>Fixed Window</h4><span class="ns">74 ns · 0 B/op</span></div>
+            <div class="meter" aria-hidden="true"></div>
+            <div class="rl-time"><div class="track"><i></i></div></div>
+            <div class="rl-meta"><span class="lvl">0 / 6 used</span><span class="nxt">resets in 10.0 s</span></div>
+            <div class="reqs" aria-live="polite"></div>
+            <div class="rl-count"><span>200: <b class="c-ok">0</b></span><span>429: <b class="c-no">0</b></span></div>
+          </div>
+        </div>
+        <div class="viz-foot"><span>Token Bucket allows a burst up to its capacity, then throttles to the refill rate.</span><span>Fixed Window counts per fixed time bucket.</span></div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="how-h">
+      <div class="psec-h"><p class="sec-n"><span>B</span></p><h2 id="how-h">How it works</h2><p class="sec-note">Library design</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Usage</p>
+        <div class="prose-b">
+          <p>Two algorithms behind one interface, with pluggable storage (in-memory or Redis) and no external framework dependencies. Middleware keys on <code>path:clientIP</code>, honours <code>X-Forwarded-For</code> / <code>X-Real-IP</code>, and returns <code>429</code> with a <code>Retry-After</code> header.</p>
+          <pre class="code"><span class="c">// Fixed window: 100 requests per minute per client</span>
+fw := limiter.NewFixedWindow(store.NewMemoryStore(time.Minute), 100)
+
+<span class="c">// Token bucket: burst of 20, refill 1 token/sec</span>
+tb := limiter.NewTokenBucket(20, time.Second)
+
+mux.Handle(<span class="ok">"/api/read"</span>,  middleware.RateLimit(fw, time.Minute)(readHandler))
+mux.Handle(<span class="ok">"/api/write"</span>, middleware.RateLimit(tb, time.Second)(writeHandler))</pre>
+          <h3>Fixed Window</h3>
+          <p>Counts requests in fixed time buckets. Simple and memory-efficient; best for hard per-minute or per-hour limits.</p>
+          <h3>Token Bucket</h3>
+          <p>Tokens refill at a steady rate up to a capacity cap. Allows controlled bursting while smoothing traffic; best where occasional spikes are acceptable.</p>
+        </div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="trade-h">
+      <div class="psec-h"><p class="sec-n"><span>C</span></p><h2 id="trade-h">Design trade-offs</h2><p class="sec-note">Decisions from the README</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Why</p>
+        <div class="prose-b">
+          <ul>
+            <li><strong>A <code>Store</code> interface</strong> decouples the algorithm from storage, so the same <code>FixedWindow</code> works against in-memory state and Redis with no algorithm changes when scaling horizontally.</li>
+            <li><strong>Lua for Redis.</strong> <code>INCR</code> and <code>PEXPIRE</code> are separate commands; a crash between them would leave a key that never expires. The script runs as one atomic unit on the server.</li>
+            <li><strong>Variadic window in middleware</strong> keeps the API backward-compatible while letting new callers pass the window for an accurate <code>Retry-After</code>.</li>
+          </ul>
+          <pre class="code">BenchmarkFixedWindowAllow-16   16554738   73.74 ns/op   <span class="ok">0 B/op</span>   0 allocs/op
+BenchmarkTokenBucketAllow-16   19769338   56.72 ns/op   <span class="ok">0 B/op</span>   0 allocs/op</pre>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Writing</b><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i" target="_blank" rel="noopener">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go ↗</a></p></aside>
+      </div>
+    </section>
+    <nav class="pn wrap" aria-label="Other projects" style="max-width:var(--max)">
+      <a href="/projects/coalesce/"><span class="pn-k"><span class="pn-ar prev-ar" aria-hidden="true">←</span> Previous · 03</span><span class="pn-t">Coalesce</span></a>
+      <a href="/projects/tablediff/"><span class="pn-k">Next · 01 <span class="pn-ar next-ar" aria-hidden="true">→</span></span><span class="pn-t">tablediff</span></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2026 Amogh Tyagi</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
+        <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
+        <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="/script.js" defer></script>
+  <script src="/projects.js" defer></script>
+</body>
+</html>

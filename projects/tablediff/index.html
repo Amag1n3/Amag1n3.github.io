@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tablediff — Amogh Tyagi</title>
+  <meta name="description" content="tablediff: a Go tool that checks whether two Postgres databases hold the same rows and finds the ones that differ.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar pbar">
+    <div class="wrap bar-in">
+      <a class="mark" href="/" aria-label="Amogh Tyagi, home">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="dot" aria-hidden="true"></span>
+        <svg class="signal" viewBox="0 0 64 14" aria-hidden="true" focusable="false"><path class="sig-base" d="M0 7h64"/><path class="sig-trace" d="M0 7h10l3-5 3 10 3-5h9l3-5 3 10 3-5h27"/></svg>
+      </a>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+      <nav class="jump" aria-label="Projects">
+        <a href="/projects/tablediff/" aria-current="page"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <span class="theme-ico" aria-hidden="true"></span>
+        <span class="theme-label" data-when="light">Dark</span>
+        <span class="theme-label" data-when="dark">Light</span>
+      </button>
+    </div>
+    <nav class="jump jump-m pj" aria-label="Projects">
+        <a href="/projects/tablediff/" aria-current="page"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="phero wrap" aria-labelledby="p-title">
+      <p class="crumb"><a href="/#projects">Projects</a><span aria-hidden="true">/</span><span class="idx">01</span><span>tablediff</span></p>
+      <div class="ptitle">
+        <div class="ptitle-l">
+          <h1 id="p-title">tablediff</h1>
+          <p class="sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
+        </div>
+        <dl class="pmeta">
+        <div><dt>Date</dt><dd>Dec 2026</dd></div>
+        <div><dt>Stack</dt><dd>Go, Postgres</dd></div>
+        <div><dt>Source</dt><dd><a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">github.com/Amag1n3/tablediff <span aria-hidden="true">↗</span></a></dd></div>
+        <div><dt>Status</dt><dd>v0 · Postgres 14+</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt>Up to <b>~3x</b></dt><dd>faster than reladiff on 10M-row tables, depending on the case</dd></div><div><dt><b>0</b> false positives</dt><dd>across ~2M differences planted in 900 randomized test cases</dd></div><div><dt><b>0</b> misses</dt><dd>across the same 900 randomized test cases</dd></div><div><dt><b>~2M</b></dt><dd>planted differences checked by the test harness</dd></div></dl></section>
+    <section class="psec wrap" aria-labelledby="viz-h">
+      <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · block/hash diff scanner</h2><p class="sec-note">Illustration of the algorithm, not a live run</p></div>
+
+      <div class="viz" data-viz="tablediff">
+        <div class="viz-h"><span>Range checksums · Table A vs Table B</span><span class="muted">6 key ranges · 4 rows each</span></div>
+        <div class="viz-ctl">
+          <button class="btn pri" type="button" id="td-run">Run diff</button>
+          <button class="btn" type="button" id="td-plant">Plant random diff</button>
+          <button class="btn" type="button" id="td-reset">Reset</button>
+          <span class="ctl-gap"></span>
+          <span class="legend"><i class="scan"></i> comparing</span><span class="legend"><i class="ok"></i> match · skip</span><span class="legend"><i class="bad"></i> differs · drill down</span>
+        </div>
+        <div class="viz-body">
+          <div class="td-grid">
+            <div class="td-col"><h4><span>Table A · source</span><span>checksum</span></h4><div class="td-blocks" id="td-a"></div></div>
+            <div class="td-mid" id="td-mid" aria-hidden="true"></div>
+            <div class="td-col"><h4><span>Table B · target</span><span>checksum</span></h4><div class="td-blocks" id="td-b"></div></div>
+          </div>
+          <div class="td-drill" id="td-drill" hidden>
+            <h4 id="td-drill-h">Drill-down</h4>
+            <table class="rows"><thead><tr><th>Key</th><th>A</th><th>B</th><th>Kind</th></tr></thead><tbody id="td-rows"></tbody></table>
+          </div>
+        </div>
+        <div class="viz-log" id="td-log" aria-live="polite"></div>
+        <div class="viz-foot"><span>Ranges: <b id="td-stat-blocks">—</b></span><span>Rows: <b id="td-stat-rows">—</b></span><span>Real test suite: <b>0</b> false positives · <b>0</b> misses</span></div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="how-h">
+      <div class="psec-h"><p class="sec-n"><span>B</span></p><h2 id="how-h">How it works</h2><p class="sec-note">Architecture</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Approach</p>
+        <div class="prose-b">
+          <p>tablediff compares chunk checksums computed <strong>inside each database</strong> and bisects only the chunks that disagree. Identical data never crosses the network: a range whose checksums match on both sides is skipped, and only mismatching ranges are split and, once small enough, compared row by row.</p>
+          <div class="flow" aria-label="Pipeline"><span>key ranges</span><span>checksum per range, both sides</span><span class="hit">match → skip</span><span>mismatch → split into 16</span><span>≤ 1024 rows → row by row</span><span>report keys</span></div>
+          <p>Each row is hashed to 64 bits with <code>hashtextextended</code> over a canonical encoding, and a range's checksum is the count plus the XOR of its row hashes. Output follows <code>diff(1)</code>: <code>-</code> only in the source, <code>+</code> only in the target, <code>~</code> in both but different, and <code>?</code> for a row that kept changing while it was re-read. Exit status is 0 when the tables match, 1 when they differ, 2 on error.</p>
+          <pre class="code">$ tablediff -table public.tx postgres://source/db postgres://target/db
+<span class="m">-</span> 1000
+<span class="m">+</span> 300000
+<span class="m">~</span> 77777
+3 rows differ: 1 missing, 1 extra, 1 changed, 0 unstable</pre>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Defaults</b><code>-factor 16</code> pieces per split, <code>-leaf 1024</code> rows before row-by-row comparison.</p></aside>
+      </div>
+      <div class="prose">
+        <p class="prose-l">Equality</p>
+        <div class="prose-b">
+          <p>Rows are compared by value, not by how they render, so no session setting (<code>TimeZone</code>, <code>DateStyle</code>, <code>extra_float_digits</code>) can change an answer.</p>
+          <ul>
+            <li><code>numeric</code> scale is ignored: <code>1.0</code> equals <code>1.00</code>.</li>
+            <li><code>-0</code> equals <code>0</code> and <code>NaN</code> equals <code>NaN</code>, as in Postgres. One float ulp is a difference.</li>
+            <li><code>timestamptz</code> compares as an instant, to the microsecond. <code>NULL</code> and <code>''</code> are different.</li>
+            <li>Text compares as exact bytes, so NFC and NFD spellings of the same word are a difference. Normalising would hide real drift.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="trade-h">
+      <div class="psec-h"><p class="sec-n"><span>C</span></p><h2 id="trade-h">Design trade-offs</h2><p class="sec-note">What it refuses, and why</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Refusals</p>
+        <div class="prose-b">
+          <p>tablediff exits 2 with a reason instead of guessing. It refuses primary keys that are not integers or UUIDs (text keys sort differently under different collations, which breaks range bisection), tables without a primary key, nondeterministic collations, and columns whose declared types differ between the two sides, because a conversion between them can round or truncate.</p>
+          <h3>How sure is a match?</h3>
+          <p>If the hash behaves uniformly, a range that really differs is missed with probability about 2^-64. Across N range comparisons the chance of any miss is at most N × 2^-64. That is fine for catching drift and bugs; it is not a defence against crafted collisions, because the hash is not cryptographic.</p>
+          <h3>Live data</h3>
+          <p>Either side can change while it runs. A second pass re-checks only the ranges that mismatched in the first, and a row is reported when two reads in a row see the same difference. The stated limit: ranges whose checksum matched in the first pass are not rechecked.</p>
+          <h3>Shape</h3>
+          <p>Splitting into more, larger pieces is much faster on dense diffs but moves far more bytes on sparse ones, which can cost more than it saves over a slow link.</p>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Correctness</b>0 false positives and 0 misses across ~2M differences planted in 900 randomized test cases, scored against a <code>FULL OUTER JOIN</code> answer key.</p></aside>
+      </div>
+    </section>
+    <nav class="pn wrap" aria-label="Other projects" style="max-width:var(--max)">
+      <a href="/projects/rate-limiter/"><span class="pn-k"><span class="pn-ar prev-ar" aria-hidden="true">←</span> Previous · 04</span><span class="pn-t">HTTP Rate Limiter</span></a>
+      <a href="/projects/whence/"><span class="pn-k">Next · 02 <span class="pn-ar next-ar" aria-hidden="true">→</span></span><span class="pn-t">whence</span></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2026 Amogh Tyagi</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
+        <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
+        <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="/script.js" defer></script>
+  <script src="/projects.js" defer></script>
+</body>
+</html>

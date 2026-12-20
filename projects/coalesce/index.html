@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coalesce — Amogh Tyagi</title>
+  <meta name="description" content="Coalesce: a Go LLM gateway that sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar pbar">
+    <div class="wrap bar-in">
+      <a class="mark" href="/" aria-label="Amogh Tyagi, home">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="dot" aria-hidden="true"></span>
+        <svg class="signal" viewBox="0 0 64 14" aria-hidden="true" focusable="false"><path class="sig-base" d="M0 7h64"/><path class="sig-trace" d="M0 7h10l3-5 3 10 3-5h9l3-5 3 10 3-5h27"/></svg>
+      </a>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+      <nav class="jump" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/" aria-current="page"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <span class="theme-ico" aria-hidden="true"></span>
+        <span class="theme-label" data-when="light">Dark</span>
+        <span class="theme-label" data-when="dark">Light</span>
+      </button>
+    </div>
+    <nav class="jump jump-m pj" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/" aria-current="page"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="phero wrap" aria-labelledby="p-title">
+      <p class="crumb"><a href="/#projects">Projects</a><span aria-hidden="true">/</span><span class="idx">03</span><span>Coalesce</span></p>
+      <div class="ptitle">
+        <div class="ptitle-l">
+          <h1 id="p-title">Coalesce</h1>
+          <p class="sum">Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
+        </div>
+        <dl class="pmeta">
+        <div><dt>Date</dt><dd>Jul 2026</dd></div>
+        <div><dt>Stack</dt><dd>Go LLM gateway</dd></div>
+        <div><dt>Source</dt><dd><a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">github.com/Amag1n3/Coalesce <span aria-hidden="true">↗</span></a></dd></div>
+        <div><dt>Providers</dt><dd>Groq, Gemini</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt><b>6.3 ns</b> · <b>0 B/op</b></dt><dd>circuit breaker check (CI benchmark: 6.273 ns/op, 0 allocs/op)</dd></div><div><dt><b>~600x</b> faster</dt><dd>repeated queries, 380 ms → 0.6 ms, by caching identical requests</dd></div><div><dt>400 → fail fast</dt><dd>retries with backoff only for transient failures (5xx/429)</dd></div><div><dt>Semantic cache <b>off</b></dt><dd>switched off after an A/B test showed it gave wrong answers</dd></div></dl></section>
+    <section class="psec wrap" aria-labelledby="viz-h">
+      <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · circuit breaker + exact cache</h2><p class="sec-note">Illustration; timings are the measured figures</p></div>
+
+      <div class="viz" data-viz="coalesce">
+        <div class="viz-h"><span>Per-provider breaker · CLOSED → OPEN → HALF-OPEN</span><span class="muted">one recovery probe at a time</span></div>
+        <div class="viz-ctl">
+          <button class="btn pri" type="button" id="cb-send">Send request</button>
+          <button class="btn" type="button" id="cb-fail">Inject provider failure</button>
+          <button class="btn" type="button" id="cb-bad">Send bad request (400)</button>
+          <button class="btn" type="button" id="cb-repeat">Send repeated query</button>
+          <button class="btn" type="button" id="cb-reset">Reset</button>
+        </div>
+        <div class="cb">
+          <div class="cb-svg">
+            <svg viewBox="0 0 600 290" role="img" aria-label="Circuit breaker state diagram with closed, open and half-open states">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke" stroke="context-stroke"/></marker>
+              </defs>
+              <path class="edge" data-e="closed-open" d="M196 92 L 398 92" marker-end="url(#ah)"/>
+              <text class="edge-l" x="297" y="78">failures reach threshold</text>
+              <path class="edge" data-e="open-half" d="M440 136 C 430 196, 392 222, 352 222" marker-end="url(#ah)"/>
+              <text class="edge-l" x="452" y="196">cooldown</text>
+              <text class="edge-l" x="452" y="210">elapsed</text>
+              <path class="edge" data-e="half-closed" d="M248 222 C 208 222, 170 196, 160 136" marker-end="url(#ah)"/>
+              <text class="edge-l" x="146" y="196">probe</text>
+              <text class="edge-l" x="146" y="210">ok</text>
+              <path class="edge" data-e="half-open" d="M346 212 C 380 190, 392 160, 404 128" marker-end="url(#ah)"/>
+              <text class="edge-l" x="330" y="150">probe fails</text>
+
+              <g class="st-node closed" data-s="closed"><circle cx="140" cy="92" r="54"/><text x="140" y="96">CLOSED</text></g>
+              <g class="st-node open" data-s="open"><circle cx="456" cy="92" r="54"/><text x="456" y="96">OPEN</text></g>
+              <g class="st-node half" data-s="half"><circle cx="300" cy="222" r="48"/><text x="300" y="219">HALF-</text><text x="300" y="235">OPEN</text></g>
+            </svg>
+          </div>
+          <div class="cb-side">
+            <div class="status-row">
+              <div class="stat"><span class="k">Breaker</span><span class="s" id="cb-state">CLOSED</span></div>
+              <div class="stat"><span class="k">Failures</span><span class="s" id="cb-fails">0 / 3</span></div>
+            </div>
+            <dl class="kv"><dt>Recovery</dt><dd id="cb-probe">—</dd><dt>Exact cache</dt><dd id="cb-cache">0 entries</dd><dt>Breaker check</dt><dd>6.3 ns · 0 B/op</dd></dl>
+            <div class="cache-box">
+              <span class="k">Last response latency · log scale</span>
+              <div class="lat" id="lat-up"><span>Upstream</span><span class="bar"><i></i></span><span class="lv">—</span></div>
+              <div class="lat hit" id="lat-hit"><span>Cache hit</span><span class="bar"><i></i></span><span class="lv">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-log" id="cb-log" aria-live="polite"></div>
+        <div class="viz-foot"><span>Model threshold and cooldown are simplified for the demo.</span><span>Measured: <b>~600x</b> on a repeated query</span></div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="how-h">
+      <div class="psec-h"><p class="sec-n"><span>B</span></p><h2 id="how-h">How it works</h2><p class="sec-note">Request path</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Pipeline</p>
+        <div class="prose-b">
+          <p>A request is authenticated by key, checked against a per-key token bucket (reused from the rate-limiter project), then looked up in the exact-match cache. On a miss the router picks a provider by model and the caller's fallback list, the per-provider circuit breaker decides whether to call it, and the provider adapter translates to and from one OpenAI-compatible shape.</p>
+          <div class="flow" aria-label="Pipeline"><span>auth / key</span><span>rate limit, per key</span><span class="hit">exact cache</span><span>router</span><span>circuit breaker</span><span>provider adapter</span><span>upstream</span></div>
+          <h3>Circuit breaker</h3>
+          <p>A closed/open/half-open state machine per provider, with exactly one recovery probe in flight at a time. Its health check is zero-allocation and stays fast under concurrent contention.</p>
+          <h3>Retries</h3>
+          <p>Exponential backoff with jitter, but only for transient failures (5xx/429). A 400 fails fast; it won't succeed on retry. Streaming is not retried once a chunk has been flushed, because a second attempt would double up a partial response.</p>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Accounting</b>Real per-request token usage and USD cost, exposed via <code>/v1/stats</code>.</p></aside>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="trade-h">
+      <div class="psec-h"><p class="sec-n"><span>C</span></p><h2 id="trade-h">Design trade-offs</h2><p class="sec-note">Decisions from the README</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Why</p>
+        <div class="prose-b">
+          <ul>
+            <li><strong>Per-provider breakers, not per-model.</strong> A provider outage affects every model that provider serves.</li>
+            <li><strong>Caller-opt-in fallback.</strong> Groq and Gemini don't share a model catalog, so Coalesce never substitutes a model the caller didn't list in <code>fallback_models</code>.</li>
+            <li><strong>Reused rate limiter.</strong> Imported as a real Go module dependency, called through its <code>Limiter</code> interface because the bundled middleware keys on client IP, while Coalesce needs per-API-key limits.</li>
+            <li><strong>Semantic cache built, not enabled.</strong> Live A/B testing found the hard case (same sentence template, different entity) scoring 0.75 to 0.82+, overlapping genuine paraphrases at 0.80 to 0.91. No threshold reliably tells them apart, and a false positive serves a confidently wrong answer.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <nav class="pn wrap" aria-label="Other projects" style="max-width:var(--max)">
+      <a href="/projects/whence/"><span class="pn-k"><span class="pn-ar prev-ar" aria-hidden="true">←</span> Previous · 02</span><span class="pn-t">whence</span></a>
+      <a href="/projects/rate-limiter/"><span class="pn-k">Next · 04 <span class="pn-ar next-ar" aria-hidden="true">→</span></span><span class="pn-t">HTTP Rate Limiter</span></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2026 Amogh Tyagi</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
+        <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
+        <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="/script.js" defer></script>
+  <script src="/projects.js" defer></script>
+</body>
+</html>

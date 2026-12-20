@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>whence — Amogh Tyagi</title>
+  <meta name="description" content="whence: a Go tool that keeps track of why important code was written that way, for AI agents and reviewers.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F3EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F3EE'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar pbar">
+    <div class="wrap bar-in">
+      <a class="mark" href="/" aria-label="Amogh Tyagi, home">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="dot" aria-hidden="true"></span>
+        <svg class="signal" viewBox="0 0 64 14" aria-hidden="true" focusable="false"><path class="sig-base" d="M0 7h64"/><path class="sig-trace" d="M0 7h10l3-5 3 10 3-5h9l3-5 3 10 3-5h27"/></svg>
+      </a>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <a class="back" href="/"><span aria-hidden="true">←</span> Home</a>
+      <nav class="jump" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/" aria-current="page"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+        <span class="theme-ico" aria-hidden="true"></span>
+        <span class="theme-label" data-when="light">Dark</span>
+        <span class="theme-label" data-when="dark">Light</span>
+      </button>
+    </div>
+    <nav class="jump jump-m pj" aria-label="Projects">
+        <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
+        <a href="/projects/whence/" aria-current="page"><span class="n">02</span> whence</a>
+        <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="phero wrap" aria-labelledby="p-title">
+      <p class="crumb"><a href="/#projects">Projects</a><span aria-hidden="true">/</span><span class="idx">02</span><span>whence</span></p>
+      <div class="ptitle">
+        <div class="ptitle-l">
+          <h1 id="p-title">whence</h1>
+          <p class="sum">Keeps track of why important code was written that way, for AI agents and reviewers.</p>
+        </div>
+        <dl class="pmeta">
+        <div><dt>Date</dt><dd>Jul 2026 – Sep 2026</dd></div>
+        <div><dt>Stack</dt><dd>Go, stdlib only</dd></div>
+        <div><dt>Source</dt><dd><a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">github.com/Amag1n3/whence <span aria-hidden="true">↗</span></a></dd></div>
+        <div><dt>Site</dt><dd><a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a></dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt><b>6.3 ms</b></dt><dd>hook shows recorded reasons to an agent before an edit (warm store)</dd></div><div><dt>Fail-open</dt><dd>on every error path the hook exits 0 and prints nothing; it never blocks the agent</dd></div><div><dt>~26% → <b>~54%</b></dt><dd>share of collected records that are genuine decisions, hand-reviewed</dd></div><div><dt>CI exit 1</dt><dd>only when a change damages a recorded reason</dd></div></dl></section>
+    <section class="psec wrap" aria-labelledby="viz-h">
+      <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · pre-edit reason tracker</h2><p class="sec-note">Illustration with a sample record</p></div>
+
+      <div class="viz" data-viz="whence">
+        <div class="viz-h"><span>src/auth/session.go · record [4f2a]</span><span class="muted">simulate an edit, watch the anchor</span></div>
+        <div class="viz-ctl" role="group" aria-label="Simulated edits">
+          <button class="btn" type="button" data-edit="intact" aria-pressed="true">Intact</button>
+          <button class="btn" type="button" data-edit="moved" aria-pressed="false">Line moved</button>
+          <button class="btn" type="button" data-edit="changed" aria-pressed="false">Logic changed</button>
+          <button class="btn" type="button" data-edit="deleted" aria-pressed="false">Code deleted</button>
+        </div>
+        <div class="viz-body">
+          <div class="wh">
+            <div class="wh-code" id="wh-code" aria-label="Sample Go code"></div>
+            <div class="wh-side">
+              <div class="rec">
+                <div class="rec-top"><span>● 2026-07-27 · code review, finding B5</span><span>[4f2a]</span></div>
+                <p>Never write shared session keys from this flow — namespace all three.</p>
+                <p class="why">"userToken", "userId" and "role" are all read by the admin dashboard — same origin, same app.</p>
+                <div class="rec-anchor">anchor: <span id="wh-anchor">—</span></div>
+              </div>
+              <div class="status-row">
+                <div class="stat"><span class="k">Record status</span><span class="s" id="wh-status">—</span></div>
+                <div class="stat"><span class="k">whence check · CI</span><span class="s" id="wh-ci">—</span></div>
+              </div>
+              <p class="wh-note" id="wh-note"></p>
+            </div>
+          </div>
+        </div>
+        <div class="viz-log" id="wh-log" aria-live="polite"></div>
+        <div class="viz-foot"><span>Pre-edit check: <b>6.3 ms</b></span><span>Fail-open: <b>yes</b></span><span>CI fails only on <b>damage</b> to a record</span></div>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="how-h">
+      <div class="psec-h"><p class="sec-n"><span>B</span></p><h2 id="how-h">How it works</h2><p class="sec-note">Capture, anchor, surface</p></div>
+
+      <div class="prose">
+        <p class="prose-l">Problem</p>
+        <div class="prose-b">
+          <p>Someone finds code that looks redundant, cleans it up, and takes production down. The mess was load-bearing: it was written that way after an incident, and the reason was never written where the next person would look. Coding agents do the same thing, faster. <em>Git remembers what changed. whence remembers why.</em></p>
+          <div class="flow" aria-label="Pipeline"><span>record a decision</span><span>anchor to file + line range + per-line hashes</span><span class="hit">surface before an edit</span><span>whence check in CI</span></div>
+          <h3>Anchoring</h3>
+          <p>A record is bound to a file, a line range and a hash per significant line of the recorded span, so it survives reformatting, drift and most refactors. Code inserted above moves the record and costs it nothing. Position and content are reported separately: where a record points is shown as line numbers, how much survives as a percentage. When enough of it is gone, the record is surfaced as <strong>orphaned</strong> and claims no line number at all, rather than silently pointing at the wrong one.</p>
+          <pre class="code">$ whence src/auth/session.go:142
+  ● 2026-07-27 · code review, finding B5
+    Never write shared session keys from this flow — namespace all three.
+    src/auth/session.go:147-153 (recorded at 142-148) · <span class="ok">intact, moved</span>  [4f2a]</pre>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Before the edit</b>The same record reaches a coding agent through a <code>PreToolUse</code> hook (Claude Code and Codex) before it edits, so it doesn't reintroduce the bug.</p></aside>
+      </div>
+    </section>
+    <section class="psec wrap" aria-labelledby="trade-h">
+      <div class="psec-h"><p class="sec-n"><span>C</span></p><h2 id="trade-h">Design trade-offs</h2><p class="sec-note">A gate people won't switch off</p></div>
+
+      <div class="prose">
+        <p class="prose-l">CI gate</p>
+        <div class="prose-b">
+          <p><code>whence check</code> reports coverage, never verdicts. Only damage to a record fails the build: a change that wears a decision away, cuts it loose from its code, or deletes the evidence it rested on. A change that merely touches covered lines prints and passes. Failing on touches would fail on <code>gofmt</code>, on every pull request, and the gate would get switched off.</p>
+          <h3>Fail-open</h3>
+          <p>The hook exits 0 having printed nothing on every error path, so a broken whence costs a missing record and nothing else. It never blocks the agent.</p>
+          <h3>Trust</h3>
+          <p>Records are reviewed by hand; records an agent wrote stay marked until a human confirms them. Sessions and secrets are never recorded. Backfill harvests decisions already written as <code>HACK:</code> or <code>WORKAROUND:</code> comments, so a store is non-empty on day one.</p>
+        </div>
+        <aside class="prose-side"><p class="note"><b>Signal</b>Raised the share of collected records that are genuine decisions from ~26% to ~54%.</p></aside>
+      </div>
+    </section>
+    <nav class="pn wrap" aria-label="Other projects" style="max-width:var(--max)">
+      <a href="/projects/tablediff/"><span class="pn-k"><span class="pn-ar prev-ar" aria-hidden="true">←</span> Previous · 01</span><span class="pn-t">tablediff</span></a>
+      <a href="/projects/coalesce/"><span class="pn-k">Next · 03 <span class="pn-ar next-ar" aria-hidden="true">→</span></span><span class="pn-t">Coalesce</span></a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2026 Amogh Tyagi</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
+        <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
+        <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="/script.js" defer></script>
+  <script src="/projects.js" defer></script>
+</body>
+</html>
