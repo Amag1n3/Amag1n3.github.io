@@ -782,3 +782,21 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 .flow { flex-direction: column; align-items: flex-start; }
 .flow span { padding: 7px 14px; }
 .flow span + span::before { content: "↓"; margin-right: 10px; margin-left: 0; }
+
+/* ---------- Resume ---------- */
+.links .link-actions { gap: 8px; }
+.links .link-actions::before { display: none; }
+.resume-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+  padding: 5px 10px; border: 1px solid var(--ink); border-radius: 2px;
+  background: var(--ink); color: var(--bg);
+  transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+.links .resume-btn span { font-size: 0.9em; color: inherit; transition: transform .2s var(--ease); }
+.resume-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-1px); }
+.resume-btn:hover span { transform: translate(1px, -1px); }
+.resume-btn:active { transform: translateY(0); }
+.foot-links { flex-wrap: wrap; row-gap: 8px; }
+.foot-resume { color: var(--ink); }
+.foot-resume span { font-size: 0.9em; }
