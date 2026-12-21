@@ -815,3 +815,14 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 .foot-links { flex-wrap: wrap; row-gap: 8px; }
 .foot-resume { color: var(--ink); }
 .foot-resume span { font-size: 0.9em; }
+
+/* ---------- Hero inline link (Sama) ---------- */
+.lede .lede-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  transition: color .2s var(--ease), text-decoration-color .2s var(--ease);
+}
+.lede .lede-link:hover, .lede .lede-link:focus-visible { color: var(--accent-ink); text-decoration-color: var(--accent); }
