@@ -94,7 +94,8 @@ b { font-weight: 600; }
 .bar-in { height: var(--bar-h); display: flex; align-items: center; gap: 24px; }
 .mark { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark-name { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pass); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pass) 18%, transparent); flex: none; }
+.dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--pass); flex: none; }
+.dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--pass); transform-origin: center; opacity: 0; pointer-events: none; animation: pulse 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
 .mark-meta { font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
 .jump { margin-left: auto; display: flex; gap: 22px; font-size: 12px; letter-spacing: 0.02em; }
@@ -436,8 +437,12 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .sig-base { fill: none; stroke: var(--line); stroke-width: 1; }
 .sig-trace { fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14 120; stroke-dashoffset: 134; animation: trace 4.2s var(--ease) infinite; }
 @keyframes trace { 0% { stroke-dashoffset: 134; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: -10; opacity: 1; } 62%, 100% { stroke-dashoffset: -10; opacity: 0; } }
-.dot { animation: pulse 2.8s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pass) 18%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--pass) 8%, transparent); } }
+/* Status dot: radar ping, transform/opacity only (GPU-composited), then a quiet pause. */
+@keyframes pulse {
+  0% { transform: scale(1); opacity: .55; }
+  60% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
 
 /* ---- Scroll reveal ---- */
 html.rv [data-rv] { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--rv-d, 0ms); }
@@ -757,7 +762,7 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 
 @media (prefers-reduced-motion: reduce) {
   .sig-trace { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; opacity: .9; }
-  .dot { animation: none; }
+  .dot::after { animation: none; opacity: 0; }
   html.rv [data-rv] { opacity: 1; transform: none; transition: none; }
   .needle { transition: none; }
   .rows tr, .wl.new, .rq, .tok.fill { animation: none; }
@@ -794,8 +799,18 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
   transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
 }
 .links .resume-btn span { font-size: 0.9em; color: inherit; transition: transform .2s var(--ease); }
-.resume-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-1px); }
-.resume-btn:hover span { transform: translate(1px, -1px); }
+/* Hover/focus label must beat .links a:hover (0,2,1), which otherwise paints it accent-on-accent. */
+.links a.resume-btn:hover,
+.links a.resume-btn:focus-visible { background: var(--accent-ink); border-color: var(--accent-ink); color: #FAF9F5; }
+:root[data-theme="dark"] .links a.resume-btn:hover,
+:root[data-theme="dark"] .links a.resume-btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #111110; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .links a.resume-btn:hover,
+  :root:not([data-theme]) .links a.resume-btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #111110; }
+}
+.links a.resume-btn:hover { transform: translateY(-1px); }
+.links a.resume-btn:hover span { transform: translate(1px, -1px); }
+.foot-links a.foot-resume:hover, .foot-links a.foot-resume:focus-visible { color: var(--accent-ink); }
 .resume-btn:active { transform: translateY(0); }
 .foot-links { flex-wrap: wrap; row-gap: 8px; }
 .foot-resume { color: var(--ink); }
