@@ -95,7 +95,6 @@ b { font-weight: 600; }
 .mark { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark-name { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--pass); flex: none; }
-.dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--pass); transform-origin: center; opacity: 0; pointer-events: none; animation: pulse 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
 .mark-meta { font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
 .jump { margin-left: auto; display: flex; gap: 22px; font-size: 12px; letter-spacing: 0.02em; }
@@ -432,18 +431,6 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 :root[data-theme="dark"] { --bad: #F2837A; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) { --bad: #F2837A; } }
 
-/* ---- Signal trace in the spec bar ---- */
-.signal { width: 64px; height: 14px; flex: none; overflow: visible; margin-left: 2px; }
-.sig-base { fill: none; stroke: var(--line); stroke-width: 1; }
-.sig-trace { fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14 120; stroke-dashoffset: 134; animation: trace 4.2s var(--ease) infinite; }
-@keyframes trace { 0% { stroke-dashoffset: 134; opacity: 0; } 8% { opacity: 1; } 55% { stroke-dashoffset: -10; opacity: 1; } 62%, 100% { stroke-dashoffset: -10; opacity: 0; } }
-/* Status dot: radar ping, transform/opacity only (GPU-composited), then a quiet pause. */
-@keyframes pulse {
-  0% { transform: scale(1); opacity: .55; }
-  60% { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-
 /* ---- Scroll reveal ---- */
 html.rv [data-rv] { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--rv-d, 0ms); }
 html.rv [data-rv].in { opacity: 1; transform: none; }
@@ -725,7 +712,6 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
   .prose-side { grid-column: 3 / span 10; margin-top: 20px; }
 }
 @media (max-width: 860px) {
-  .signal { display: none; }
   .pbar .bar-in { gap: 12px; }
   .pbar .mark-meta { display: none; }
   .jump-m.pj a { font-size: 11px; padding: 0 8px; }
@@ -762,7 +748,6 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 
 @media (prefers-reduced-motion: reduce) {
   .sig-trace { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; opacity: .9; }
-  .dot::after { animation: none; opacity: 0; }
   html.rv [data-rv] { opacity: 1; transform: none; transition: none; }
   .needle { transition: none; }
   .rows tr, .wl.new, .rq, .tok.fill { animation: none; }
@@ -778,7 +763,6 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 }
 
 /* fixes */
-.pbar .signal { display: none; }
 .needle { top: 14px; }
 .needle-tag { top: 0; transform: none; left: 5px; }
 .needle.flip .needle-tag { left: auto; right: 5px; }
