@@ -1,3 +1,4 @@
 preview.png
 local-*.png
 *.png
+!og-image.png
