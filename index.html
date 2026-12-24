@@ -49,10 +49,9 @@
         <span class="mark-meta">Noida, IN · B.Tech ECE '27</span>
       </a>
       <nav class="jump" aria-label="Sections">
-        <a href="#projects"><span class="n">01</span> Projects</a>
-        <a href="#sama"><span class="n">02</span> Sama</a>
-        <a href="#issues"><span class="n">03</span> Known Issues</a>
-        <a href="#writing"><span class="n">04</span> Writing</a>
+        <a href="#sama"><span class="n">01</span> Sama</a>
+        <a href="#projects"><span class="n">02</span> Projects</a>
+        <a href="#writing"><span class="n">03</span> Writing</a>
       </nav>
       <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
         <span class="theme-ico" aria-hidden="true"></span>
@@ -61,10 +60,9 @@
       </button>
     </div>
     <nav class="jump jump-m" aria-label="Sections">
-      <a href="#projects"><span class="n">01</span> Projects</a>
-      <a href="#sama"><span class="n">02</span> Sama</a>
-      <a href="#issues"><span class="n">03</span> Known Issues</a>
-      <a href="#writing"><span class="n">04</span> Writing</a>
+      <a href="#sama"><span class="n">01</span> Sama</a>
+      <a href="#projects"><span class="n">02</span> Projects</a>
+      <a href="#writing"><span class="n">03</span> Writing</a>
     </nav>
   </header>
 
@@ -77,6 +75,7 @@
         <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Backend &amp; Systems · Go / Node.js / Postgres</p>
         <h1 id="hero-title">Backend systems built to <em>fail loudly</em> and stay fast.</h1>
         <p class="lede">I'm Amogh, a backend engineer finishing a B.Tech in Electronics and Communication at JIIT Noida. I build mostly in Go, measure before I claim, and shipped production Node.js services at <a class="lede-link" href="https://www.sama.live/" target="_blank" rel="noopener">Sama</a>.</p>
+        <p class="looking"><span class="sq" aria-hidden="true"></span>Looking for SDE-1 (Backend) internships or full-time roles.</p>
         <ul class="links">
           <li><a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
@@ -85,7 +84,7 @@
           <li><a href="mailto:amoghtyagi22092005@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
           <li class="link-actions">
             <button class="copy" type="button" id="copy-email" data-email="amoghtyagi22092005@gmail.com"><span class="copy-t">Copy email</span></button>
-            <a class="resume-btn" href="/resume.pdf" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↗</span></a>
+            <a class="resume-btn" href="/resume">Resume <span aria-hidden="true">→</span></a>
           </li>
         </ul>
       </div>
@@ -96,19 +95,125 @@
           <span class="ledger-sub">Measured · click to jump</span>
         </div>
         <ol class="ledger-rows">
-          <li><a href="#coalesce"><span class="k">01</span><span class="v"><b>6.3 ns</b> · <b>0 B/op</b></span><span class="d">Coalesce · circuit breaker check</span><span class="ar" aria-hidden="true">↓</span></a></li>
-          <li><a href="#limiter"><span class="k">02</span><span class="v"><b>57–74 ns</b> · <b>0 B/op</b></span><span class="d">HTTP Rate Limiter · per check</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#tags"><span class="k">01</span><span class="v"><b>1,252,259</b> cases audited</span><span class="d">Sama · Tags census · 215 live tags vs ~20 in the&nbsp;spec</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#proposal"><span class="k">02</span><span class="v">29s → <b>~2.5s</b></span><span class="d">Sama · Proposal AI generation</span><span class="ar" aria-hidden="true">↓</span></a></li>
           <li><a href="#tablediff"><span class="k">03</span><span class="v"><b>0 misses</b> / ~2M diffs</span><span class="d">tablediff · 900 randomized cases</span><span class="ar" aria-hidden="true">↓</span></a></li>
-          <li><a href="#whence"><span class="k">04</span><span class="v"><b>6.3 ms</b> pre-edit</span><span class="d">whence · context before an edit</span><span class="ar" aria-hidden="true">↓</span></a></li>
-          <li><a href="#proposal"><span class="k">05</span><span class="v">29s → <b>~2.5s</b></span><span class="d">Sama · Proposal AI generation</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#coalesce"><span class="k">04</span><span class="v"><b>6.3 ns</b> · <b>0 B/op</b></span><span class="d">Coalesce · circuit breaker check</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#limiter"><span class="k">05</span><span class="v"><b>57–74 ns</b> · <b>0 B/op</b></span><span class="d">HTTP Rate Limiter · per check</span><span class="ar" aria-hidden="true">↓</span></a></li>
+          <li><a href="#whence"><span class="k">06</span><span class="v"><b>6.3 ms</b> pre-edit</span><span class="d">whence · context before an edit</span><span class="ar" aria-hidden="true">↓</span></a></li>
         </ol>
       </aside>
     </section>
 
-    <!-- 01 PROJECTS -->
-    <section class="sec wrap" id="projects" aria-labelledby="projects-h">
+    <!-- 01 SAMA -->
+    <section class="sec wrap" id="sama" aria-labelledby="sama-h">
       <div class="sec-h">
         <p class="sec-n"><span>01</span> / 04</p>
+        <h2 id="sama-h">Production work · Sama (ODRWays)</h2>
+        <p class="sec-note">Live online dispute resolution for loan / recovery cases.</p>
+      </div>
+      <div class="role-bar">
+        <span class="role-t">Software Engineering Intern</span>
+        <span>Jun 2026 – Oct 2026</span>
+        <span>Node.js, Express, MongoDB</span>
+        <span>Bangalore / Remote</span>
+      </div>
+
+      <div class="grid2">
+        <article class="cell" id="tags">
+          <div class="cell-top"><span class="idx">01.1</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Tags</h3>
+          <p class="sum">Census first, build second: an audit-friendly labeling path.</p>
+          <dl class="metrics">
+            <div><dt><b>215</b> live tags vs ~20 in the spec</dt><dd>found across 1,252,259 cases, reversing a month of planned work</dd></div>
+            <div><dt><b>~3,300</b> case-label pairs · <b>0</b> case documents rewritten</dt><dd>built and deployed a dual-write: a names array plus an immutable event log</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="onboarding">
+          <div class="cell-top"><span class="idx">01.2</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Respondent Onboarding Flow</h3>
+          <p class="sum">Built and deployed the UI and backend for the SMS-link flow that turns dense legal notices into a plain view of options and next steps.</p>
+          <dl class="metrics">
+            <div><dt>OTP per <code>caseId</code></dt><dd>ownership verification rate-limited per caseId to block phone-number enumeration</dd></div>
+            <div><dt>Fails loudly</dt><dd>the ownership check always runs, and consent fails loudly, never a silent 200</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="proposal">
+          <div class="cell-top"><span class="idx">01.3</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Proposal AI</h3>
+          <p class="sum">Faster generation, same contract.</p>
+          <dl class="metrics">
+            <div><dt>29s → <b>~2.5s</b></dt><dd>generation latency cut without changing the contract</dd></div>
+            <div><dt><b>15/16</b> correct · <b>5/5</b> held</dt><dd>real proposals correct; prompt-injection probes held; backed by 25 DB-free tests</dd></div>
+          </dl>
+        </article>
+
+        <article class="cell" id="sidebar">
+          <div class="cell-top"><span class="idx">01.4</span><span class="date">Node.js, Express, MongoDB</span></div>
+          <h3>Sidebar</h3>
+          <p class="sum">Built a legal-notice term lookup that degrades on a miss: exact, then contains, then fuzzy.</p>
+          <dl class="metrics">
+            <div><dt><b>20</b> req/min/user</dt><dd>search capped per user</dd></div>
+            <div><dt>Masked · <b>23</b> languages</dt><dd>email and phone masked in results</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- LATENCY SCALE -->
+    <div class="wrap scale-band">
+        <figure class="scale" aria-labelledby="scale-h">
+          <figcaption class="scale-h">
+            <span id="scale-h">Latency scale <span class="muted nowrap">· log₁₀</span></span>
+            <span class="muted">Measured times, 6.3 ns → 29 s</span>
+          </figcaption>
+          <div class="scale-plot" role="list">
+            <div class="scale-axis" aria-hidden="true">
+              <span style="--x:0.0%">1 ns</span>
+              <span style="--x:9.09%">10 ns</span>
+              <span style="--x:18.18%">100 ns</span>
+              <span style="--x:27.27%">1 µs</span>
+              <span style="--x:36.36%">10 µs</span>
+              <span style="--x:45.45%">100 µs</span>
+              <span style="--x:54.55%">1 ms</span>
+              <span style="--x:63.64%">10 ms</span>
+              <span style="--x:72.73%">100 ms</span>
+              <span style="--x:81.82%">1 s</span>
+              <span style="--x:90.91%">10 s</span>
+              <span style="--x:100.0%">100 s</span>
+            </div>
+            <div class="scale-line" aria-hidden="true"></div>
+            <button data-v="6.3 ns" data-d="Coalesce · circuit breaker check" class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce breaker</span></button>
+            <button data-v="57 ns" data-d="HTTP Rate Limiter · Token Bucket per check" class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-href="#limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
+            <button data-v="74 ns" data-d="HTTP Rate Limiter · Fixed Window per check" class="pt" role="listitem" type="button" style="--x:17.0%; --lane:2" data-href="#limiter"><i></i><span class="pt-l"><b>74 ns</b> Fixed Window</span></button>
+            <button data-v="0.6 ms" data-d="Coalesce · cache hit, repeated query" class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Coalesce cache hit</span></button>
+            <button data-v="6.3 ms" data-d="whence · reasons shown before an edit" class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-href="#whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence pre-edit</span></button>
+            <button data-v="~2.5 s" data-d="Sama · Proposal AI generation" class="pt" role="listitem" type="button" style="--x:85.4%; --lane:0" data-href="#proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
+            <button data-v="29 s" data-d="Sama · Proposal AI before" class="pt pt-ghost" role="listitem" type="button" style="--x:95.1%; --lane:1" data-href="#proposal"><i></i><span class="pt-l end"><s>29 s</s> before</span></button>
+            <div class="needle" aria-hidden="true"><span class="needle-tag">—</span><i class="needle-line"></i></div>
+          </div>
+          <div class="scale-readout" aria-hidden="true"><span class="ro-k">Reading</span><span class="ro-v" id="scale-readout">hover a point</span><span class="ro-d" id="scale-readout-d">7 measured times on a log scale</span></div>
+          <div class="scale-m">
+            <div class="scale-m-axis" aria-hidden="true"><i class="ln"></i><b class="tk" style="--x:0%"></b><b class="tk" style="--x:27.27%"></b><b class="tk" style="--x:54.55%"></b><b class="tk" style="--x:81.82%"></b><b class="tk" style="--x:100%"></b><em class="mk" style="--x:7.3%"></em><em class="mk" style="--x:16.0%"></em><em class="mk" style="--x:17.0%"></em><em class="mk" style="--x:52.5%"></em><em class="mk" style="--x:61.8%"></em><em class="mk" style="--x:85.4%"></em><em class="mk ghost" style="--x:95.1%"></em></div>
+            <div class="scale-m-ticks" aria-hidden="true"><span style="--x:0%">1 ns</span><span style="--x:27.27%">1 µs</span><span style="--x:54.55%">1 ms</span><span style="--x:81.82%">1 s</span><span style="--x:100%">100 s</span></div>
+          </div>
+          <ol class="scale-list">
+            <li><a href="#coalesce"><b>6.3 ns</b><span>Coalesce circuit breaker check</span></a></li>
+            <li><a href="#limiter"><b>57 ns</b><span>Token Bucket per check</span></a></li>
+            <li><a href="#limiter"><b>74 ns</b><span>Fixed Window per check</span></a></li>
+            <li><a href="#coalesce"><b>0.6 ms</b><span>Coalesce cache hit (from 380 ms)</span></a></li>
+            <li><a href="#whence"><b>6.3 ms</b><span>whence pre-edit check</span></a></li>
+            <li><a href="#proposal"><b>~2.5&nbsp;s</b><span>Proposal AI generation (from 29&nbsp;s)</span></a></li>
+          </ol>
+        </figure>
+    </div>
+
+    <!-- 02 PROJECTS -->
+    <section class="sec wrap" id="projects" aria-labelledby="projects-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>02</span> / 04</p>
         <h2 id="projects-h">Selected systems</h2>
         <p class="sec-note">Four Go projects. Each deep dive covers the architecture, the trade-offs, and an interactive model.</p>
       </div>
@@ -120,7 +225,7 @@
           <p class="stack">Go, Postgres</p>
           <p class="sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ.</p>
           <ul class="hl">
-            <li><b>Up to ~3x faster</b> than reladiff on 10M-row tables, depending on the case</li>
+            <li><b>Up to ~2x faster</b> than reladiff on 10M-row tables, depending on the case</li>
             <li><b>0 false positives · 0 misses</b> across ~2M planted differences in 900 randomized cases</li>
           </ul>
           <p class="cell-links"><a class="dd" href="/projects/tablediff/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
@@ -133,7 +238,7 @@
           <p class="sum">Keeps track of why important code was written that way, for AI agents and reviewers.</p>
           <ul class="hl">
             <li><b>6.3 ms</b> to show an agent the recorded reasons before an edit · fail-open</li>
-            <li><b>~26% → ~54%</b> share of collected records that are genuine decisions</li>
+            <li><b>~26% → ~54%</b> share of collected records that are genuine decisions<span class="cav">Hand-read sample of 19 stdlib records; recall on decisions dropped by more than half.</span></li>
           </ul>
           <p class="cell-links"><a class="dd" href="/projects/whence/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a><a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a></p>
         </article>
@@ -157,115 +262,13 @@
           <p class="sum">A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
           <ul class="hl">
             <li><b>57 ns</b> Token Bucket · <b>74 ns</b> Fixed Window, per check</li>
-            <li><b>0 B/op</b> · passes <code>go test -race</code> · benchmarks run in CI</li>
+            <li><b>0 B/op</b> · passes <code class="nowrap">go test -race</code> · benchmarks run in CI</li>
           </ul>
           <p class="cell-links"><a class="dd" href="/projects/rate-limiter/">Read deep dive <span aria-hidden="true">→</span></a><a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></p>
         </article>
       </div>
-
-      <!-- LATENCY SCALE -->
-      <figure class="scale" aria-labelledby="scale-h">
-        <figcaption class="scale-h">
-          <span id="scale-h">Latency scale <span class="muted">· log₁₀</span></span>
-          <span class="muted">Measured times, 6.3 ns → 29 s</span>
-        </figcaption>
-        <div class="scale-plot" role="list">
-          <div class="scale-axis" aria-hidden="true">
-            <span style="--x:0.0%">1 ns</span>
-            <span style="--x:9.09%">10 ns</span>
-            <span style="--x:18.18%">100 ns</span>
-            <span style="--x:27.27%">1 µs</span>
-            <span style="--x:36.36%">10 µs</span>
-            <span style="--x:45.45%">100 µs</span>
-            <span style="--x:54.55%">1 ms</span>
-            <span style="--x:63.64%">10 ms</span>
-            <span style="--x:72.73%">100 ms</span>
-            <span style="--x:81.82%">1 s</span>
-            <span style="--x:90.91%">10 s</span>
-            <span style="--x:100.0%">100 s</span>
-          </div>
-          <div class="scale-line" aria-hidden="true"></div>
-          <button data-v="6.3 ns" data-d="Coalesce · circuit breaker check" class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce breaker</span></button>
-          <button data-v="57 ns" data-d="HTTP Rate Limiter · Token Bucket per check" class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-href="#limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
-          <button data-v="74 ns" data-d="HTTP Rate Limiter · Fixed Window per check" class="pt" role="listitem" type="button" style="--x:17.0%; --lane:2" data-href="#limiter"><i></i><span class="pt-l"><b>74 ns</b> Fixed Window</span></button>
-          <button data-v="0.6 ms" data-d="Coalesce · cache hit, repeated query" class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-href="#coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Coalesce cache hit</span></button>
-          <button data-v="6.3 ms" data-d="whence · reasons shown before an edit" class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-href="#whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence pre-edit</span></button>
-          <button data-v="~2.5 s" data-d="Sama · Proposal AI generation" class="pt" role="listitem" type="button" style="--x:85.4%; --lane:0" data-href="#proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
-          <button data-v="29 s" data-d="Sama · Proposal AI before" class="pt pt-ghost" role="listitem" type="button" style="--x:95.1%; --lane:1" data-href="#proposal"><i></i><span class="pt-l end"><s>29 s</s> before</span></button>
-          <div class="needle" aria-hidden="true"><span class="needle-tag">—</span><i class="needle-line"></i></div>
-        </div>
-        <div class="scale-readout" aria-hidden="true"><span class="ro-k">Reading</span><span class="ro-v" id="scale-readout">hover a point</span><span class="ro-d" id="scale-readout-d">7 measured times on a log scale</span></div>
-        <div class="scale-m">
-          <div class="scale-m-axis" aria-hidden="true"><i class="ln"></i><b class="tk" style="--x:0%"></b><b class="tk" style="--x:27.27%"></b><b class="tk" style="--x:54.55%"></b><b class="tk" style="--x:81.82%"></b><b class="tk" style="--x:100%"></b><em class="mk" style="--x:7.3%"></em><em class="mk" style="--x:16.0%"></em><em class="mk" style="--x:17.0%"></em><em class="mk" style="--x:52.5%"></em><em class="mk" style="--x:61.8%"></em><em class="mk" style="--x:85.4%"></em><em class="mk ghost" style="--x:95.1%"></em></div>
-          <div class="scale-m-ticks" aria-hidden="true"><span style="--x:0%">1 ns</span><span style="--x:27.27%">1 µs</span><span style="--x:54.55%">1 ms</span><span style="--x:81.82%">1 s</span><span style="--x:100%">100 s</span></div>
-        </div>
-        <ol class="scale-list">
-          <li><a href="#coalesce"><b>6.3 ns</b><span>Coalesce circuit breaker check</span></a></li>
-          <li><a href="#limiter"><b>57 ns</b><span>Token Bucket per check</span></a></li>
-          <li><a href="#limiter"><b>74 ns</b><span>Fixed Window per check</span></a></li>
-          <li><a href="#coalesce"><b>0.6 ms</b><span>Coalesce cache hit (from 380 ms)</span></a></li>
-          <li><a href="#whence"><b>6.3 ms</b><span>whence pre-edit check</span></a></li>
-          <li><a href="#proposal"><b>~2.5&nbsp;s</b><span>Proposal AI generation (from 29&nbsp;s)</span></a></li>
-        </ol>
-      </figure>
     </section>
 
-    <!-- 02 SAMA -->
-    <section class="sec wrap" id="sama" aria-labelledby="sama-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>02</span> / 04</p>
-        <h2 id="sama-h">Production work · Sama (ODRWays)</h2>
-        <p class="sec-note">Live online dispute resolution for loan / recovery cases.</p>
-      </div>
-      <div class="role-bar">
-        <span class="role-t">Software Engineering Intern</span>
-        <span>Jun 2026 – Oct 2026</span>
-        <span>Node.js, Express, MongoDB</span>
-        <span>Bangalore / Remote</span>
-      </div>
-
-      <div class="grid2">
-        <article class="cell" id="tags">
-          <div class="cell-top"><span class="idx">02.1</span><span class="date">Node.js, Express, MongoDB</span></div>
-          <h3>Tags</h3>
-          <p class="sum">Census first, build second: an audit-friendly labeling path.</p>
-          <dl class="metrics">
-            <div><dt><b>215</b> live tags vs ~20 in the spec</dt><dd>found across 1,252,259 cases, reversing a month of planned work</dd></div>
-            <div><dt><b>~3,300</b> case-label pairs · <b>0</b> case documents rewritten</dt><dd>built and deployed a dual-write: a names array plus an immutable event log</dd></div>
-          </dl>
-        </article>
-
-        <article class="cell" id="onboarding">
-          <div class="cell-top"><span class="idx">02.2</span><span class="date">Node.js, Express, MongoDB</span></div>
-          <h3>Respondent Onboarding Flow</h3>
-          <p class="sum">Built and deployed the UI and backend for the SMS-link flow that turns dense legal notices into a plain view of options and next steps.</p>
-          <dl class="metrics">
-            <div><dt>OTP per <code>caseId</code></dt><dd>ownership verification rate-limited per caseId to block phone-number enumeration</dd></div>
-            <div><dt>Fails loudly</dt><dd>the ownership check always runs, and consent fails loudly, never a silent 200</dd></div>
-          </dl>
-        </article>
-
-        <article class="cell" id="proposal">
-          <div class="cell-top"><span class="idx">02.3</span><span class="date">Node.js, Express, MongoDB</span></div>
-          <h3>Proposal AI</h3>
-          <p class="sum">Faster generation, same contract.</p>
-          <dl class="metrics">
-            <div><dt>29s → <b>~2.5s</b></dt><dd>generation latency cut without changing the contract</dd></div>
-            <div><dt><b>15/16</b> correct · <b>5/5</b> held</dt><dd>real proposals correct; prompt-injection probes held; backed by 25 DB-free tests</dd></div>
-          </dl>
-        </article>
-
-        <article class="cell" id="sidebar">
-          <div class="cell-top"><span class="idx">02.4</span><span class="date">Node.js, Express, MongoDB</span></div>
-          <h3>Sidebar Search</h3>
-          <p class="sum">Case search that degrades on a miss: exact → contains → fuzzy.</p>
-          <dl class="metrics">
-            <div><dt><b>20</b> req/min/user</dt><dd>search capped per user</dd></div>
-            <div><dt>Masked · <b>23</b> languages</dt><dd>email and phone masked in results</dd></div>
-          </dl>
-        </article>
-      </div>
-    </section>
 
     <!-- 03 KNOWN ISSUES -->
     <section class="sec wrap" id="issues" aria-labelledby="issues-h">
@@ -346,7 +349,7 @@
             <div><dt>Languages</dt><dd>Go, SQL, JavaScript</dd></div>
             <div><dt>Backend</dt><dd>Node.js, Express, MongoDB, PostgreSQL, Redis</dd></div>
             <div><dt>Systems</dt><dd>REST APIs, concurrency (goroutines), idempotent dual-writes, rate limiting, circuit breakers, OAuth 2.0</dd></div>
-            <div><dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, <code>go test -race</code> and <code>-bench</code> in CI</dd></div>
+            <div><dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, <code class="nowrap">go test -race</code> and <code>-bench</code> in CI</dd></div>
           </dl>
         </div>
       </div>
@@ -362,7 +365,7 @@
         <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
         <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
-        <a class="foot-resume" href="/resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+        <a class="foot-resume" href="/resume">Resume <span aria-hidden="true">→</span></a>
       </nav>
     </div>
   </footer>

@@ -52,7 +52,7 @@
         <a href="/projects/tablediff/" aria-current="page"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
       </nav>
       <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
         <span class="theme-ico" aria-hidden="true"></span>
@@ -64,7 +64,7 @@
         <a href="/projects/tablediff/" aria-current="page"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
     </nav>
   </header>
   <main id="main">
@@ -83,7 +83,7 @@
         </dl>
       </div>
     </section>
-    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt>Up to <b>~3x</b></dt><dd>faster than reladiff on 10M-row tables, depending on the case</dd></div><div><dt><b>0</b> false positives</dt><dd>across ~2M differences planted in 900 randomized test cases</dd></div><div><dt><b>0</b> misses</dt><dd>across the same 900 randomized test cases</dd></div><div><dt><b>~2M</b></dt><dd>planted differences checked by the test harness</dd></div></dl></section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt>Up to <b>~2x</b></dt><dd>faster than reladiff on 10M-row tables, depending on the case</dd></div><div><dt><b>0</b> false positives</dt><dd>across ~2M differences planted in 900 randomized test cases</dd></div><div><dt><b>0</b> misses</dt><dd>across the same 900 randomized test cases</dd></div><div><dt><b>~2M</b></dt><dd>planted differences checked by the test harness</dd></div></dl></section>
     <section class="psec wrap" aria-labelledby="viz-h">
       <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · block/hash diff scanner</h2><p class="sec-note">Illustration of the algorithm, not a live run</p></div>
 
@@ -94,16 +94,16 @@
           <button class="btn" type="button" id="td-plant">Plant random diff</button>
           <button class="btn" type="button" id="td-reset">Reset</button>
           <span class="ctl-gap"></span>
-          <span class="legend"><i class="scan"></i> comparing</span><span class="legend"><i class="ok"></i> match · skip</span><span class="legend"><i class="bad"></i> differs · drill down</span>
+          <span class="legend"><i class="scan"></i> comparing</span><span class="legend"><i class="ok"></i> match · skip</span><span class="legend"><i class="bad"></i> differs · drilled down</span>
         </div>
         <div class="viz-body">
           <div class="td-grid">
-            <div class="td-col"><h4><span>Table A · source</span><span>checksum</span></h4><div class="td-blocks" id="td-a"></div></div>
+            <div class="td-col"><h3><span>Table A · source</span><span>checksum</span></h3><div class="td-blocks" id="td-a"></div></div>
             <div class="td-mid" id="td-mid" aria-hidden="true"></div>
-            <div class="td-col"><h4><span>Table B · target</span><span>checksum</span></h4><div class="td-blocks" id="td-b"></div></div>
+            <div class="td-col"><h3><span>Table B · target</span><span>checksum</span></h3><div class="td-blocks" id="td-b"></div></div>
           </div>
           <div class="td-drill" id="td-drill" hidden>
-            <h4 id="td-drill-h">Drill-down</h4>
+            <h3 id="td-drill-h">Drill-down</h3>
             <table class="rows"><thead><tr><th>Key</th><th>A</th><th>B</th><th>Kind</th></tr></thead><tbody id="td-rows"></tbody></table>
           </div>
         </div>
@@ -120,7 +120,7 @@
           <p>tablediff compares chunk checksums computed <strong>inside each database</strong> and bisects only the chunks that disagree. Identical data never crosses the network: a range whose checksums match on both sides is skipped, and only mismatching ranges are split and, once small enough, compared row by row.</p>
           <div class="flow" aria-label="Pipeline"><span>key ranges</span><span>checksum per range, both sides</span><span class="hit">match → skip</span><span>mismatch → split into 16</span><span>≤ 1024 rows → row by row</span><span>report keys</span></div>
           <p>Each row is hashed to 64 bits with <code>hashtextextended</code> over a canonical encoding, and a range's checksum is the count plus the XOR of its row hashes. Output follows <code>diff(1)</code>: <code>-</code> only in the source, <code>+</code> only in the target, <code>~</code> in both but different, and <code>?</code> for a row that kept changing while it was re-read. Exit status is 0 when the tables match, 1 when they differ, 2 on error.</p>
-          <pre class="code">$ tablediff -table public.tx postgres://source/db postgres://target/db
+          <pre class="code" tabindex="0" role="region" aria-label="Code sample">$ tablediff -table public.tx postgres://source/db postgres://target/db
 <span class="m">-</span> 1000
 <span class="m">+</span> 300000
 <span class="m">~</span> 77777
@@ -147,7 +147,7 @@
       <div class="prose">
         <p class="prose-l">Refusals</p>
         <div class="prose-b">
-          <p>tablediff exits 2 with a reason instead of guessing. It refuses primary keys that are not integers or UUIDs (text keys sort differently under different collations, which breaks range bisection), tables without a primary key, nondeterministic collations, and columns whose declared types differ between the two sides, because a conversion between them can round or truncate.</p>
+          <p>tablediff exits 2 with a reason instead of guessing. It refuses primary keys that are not integers or UUIDs, though composite keys of integers or UUIDs are accepted (text keys sort differently under different collations, which breaks range bisection), tables without a primary key, nondeterministic collations, and columns whose declared types differ between the two sides, because a conversion between them can round or truncate.</p>
           <h3>How sure is a match?</h3>
           <p>If the hash behaves uniformly, a range that really differs is missed with probability about 2^-64. Across N range comparisons the chance of any miss is at most N × 2^-64. That is fine for catching drift and bugs; it is not a defence against crafted collisions, because the hash is not cryptographic.</p>
           <h3>Live data</h3>
@@ -173,7 +173,7 @@
         <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
         <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
-        <a class="foot-resume" href="/resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+        <a class="foot-resume" href="/resume">Resume <span aria-hidden="true">→</span></a>
       </nav>
     </div>
   </footer>

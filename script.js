@@ -72,13 +72,34 @@
     el.classList.add("flash");
     setTimeout(function () { el.classList.remove("flash"); }, 1900);
   }
-  document.querySelectorAll('.ledger-rows a[href^="#"], .scale-list a[href^="#"]').forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      var sel = a.getAttribute("href");
-      history.replaceState(null, "", sel);
-      goTo(sel);
-    });
+  // In-page jumps scroll without writing a hash to the URL.
+  // href="#..." is kept so the links still work when JS is off; an existing hash on load is left alone.
+  function focusTarget(el) {
+    if (!el.hasAttribute("tabindex")) {
+      el.setAttribute("tabindex", "-1");
+      el.addEventListener("blur", function () { el.removeAttribute("tabindex"); }, { once: true });
+    }
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+    var sel = a.getAttribute("href");
+    if (sel.length < 2) return;
+    var id;
+    try { id = decodeURIComponent(sel.slice(1)); } catch (err) { id = sel.slice(1); }
+    var el = document.getElementById(id);
+    if (!el && id !== "top") return;
+    e.preventDefault();
+    if (id === "top") {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      focusTarget(document.body);
+      return;
+    }
+    if (a.closest(".ledger-rows, .scale-list")) goTo(sel);
+    else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    focusTarget(el);
   });
   document.querySelectorAll(".pt[data-href]").forEach(function (b) {
     b.addEventListener("click", function () { goTo(b.getAttribute("data-href")); });

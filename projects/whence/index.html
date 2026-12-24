@@ -52,7 +52,7 @@
         <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/" aria-current="page"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
       </nav>
       <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
         <span class="theme-ico" aria-hidden="true"></span>
@@ -64,7 +64,7 @@
         <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/" aria-current="page"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
     </nav>
   </header>
   <main id="main">
@@ -83,7 +83,7 @@
         </dl>
       </div>
     </section>
-    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt><b>6.3 ms</b></dt><dd>hook shows recorded reasons to an agent before an edit (warm store)</dd></div><div><dt>Fail-open</dt><dd>on every error path the hook exits 0 and prints nothing; it never blocks the agent</dd></div><div><dt>~26% → <b>~54%</b></dt><dd>share of collected records that are genuine decisions, hand-reviewed</dd></div><div><dt>CI exit 1</dt><dd>only when a change damages a recorded reason</dd></div></dl></section>
+    <section class="wrap" aria-label="Key numbers"><dl class="bstrip" style="--cols:4"><div><dt><b>6.3 ms</b></dt><dd>hook shows recorded reasons to an agent before an edit (warm store)</dd></div><div><dt>Fail-open</dt><dd>on every error path the hook exits 0 and prints nothing; it never blocks the agent</dd></div><div><dt>~26% → <b>~54%</b></dt><dd>share of collected records that are genuine decisions, hand-reviewed. Hand-read sample of 19 stdlib records; recall on decisions dropped by more than half.</dd></div><div><dt>CI exit 1</dt><dd>only when a change damages a recorded reason</dd></div></dl></section>
     <section class="psec wrap" aria-labelledby="viz-h">
       <div class="psec-h"><p class="sec-n"><span>A</span></p><h2 id="viz-h">Interactive model · pre-edit reason tracker</h2><p class="sec-note">Illustration with a sample record</p></div>
 
@@ -127,7 +127,7 @@
           <div class="flow" aria-label="Pipeline"><span>record a decision</span><span>anchor to file + line range + per-line hashes</span><span class="hit">surface before an edit</span><span>whence check in CI</span></div>
           <h3>Anchoring</h3>
           <p>A record is bound to a file, a line range and a hash per significant line of the recorded span, so it survives reformatting, drift and most refactors. Code inserted above moves the record and costs it nothing. Position and content are reported separately: where a record points is shown as line numbers, how much survives as a percentage. When enough of it is gone, the record is surfaced as <strong>orphaned</strong> and claims no line number at all, rather than silently pointing at the wrong one.</p>
-          <pre class="code">$ whence src/auth/session.go:142
+          <pre class="code" tabindex="0" role="region" aria-label="Code sample">$ whence src/auth/session.go:142
   ● 2026-07-27 · code review, finding B5
     Never write shared session keys from this flow — namespace all three.
     src/auth/session.go:147-153 (recorded at 142-148) · <span class="ok">intact, moved</span>  [4f2a]</pre>
@@ -147,7 +147,7 @@
           <h3>Trust</h3>
           <p>Records are reviewed by hand; records an agent wrote stay marked until a human confirms them. Sessions and secrets are never recorded. Backfill harvests decisions already written as <code>HACK:</code> or <code>WORKAROUND:</code> comments, so a store is non-empty on day one.</p>
         </div>
-        <aside class="prose-side"><p class="note"><b>Signal</b>Raised the share of collected records that are genuine decisions from ~26% to ~54%.</p></aside>
+        <aside class="prose-side"><p class="note"><b>Signal</b>Raised the share of collected records that are genuine decisions from ~26% to ~54%. Hand-read sample of 19 stdlib records; recall on decisions dropped by more than half.</p></aside>
       </div>
     </section>
     <nav class="pn wrap" aria-label="Other projects" style="max-width:var(--max)">
@@ -165,7 +165,7 @@
         <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
         <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
-        <a class="foot-resume" href="/resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+        <a class="foot-resume" href="/resume">Resume <span aria-hidden="true">→</span></a>
       </nav>
     </div>
   </footer>

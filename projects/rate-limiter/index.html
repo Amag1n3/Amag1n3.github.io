@@ -52,7 +52,7 @@
         <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
       </nav>
       <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
         <span class="theme-ico" aria-hidden="true"></span>
@@ -64,7 +64,7 @@
         <a href="/projects/tablediff/"><span class="n">01</span> tablediff</a>
         <a href="/projects/whence/"><span class="n">02</span> whence</a>
         <a href="/projects/coalesce/"><span class="n">03</span> Coalesce</a>
-        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> HTTP Rate Limiter</a>
+        <a href="/projects/rate-limiter/" aria-current="page"><span class="n">04</span> <span class="lbl-full">HTTP Rate Limiter</span><span class="lbl-short" aria-hidden="true">limiter</span></a>
     </nav>
   </header>
   <main id="main">
@@ -102,14 +102,14 @@
         </div>
         <div class="rl" style="--cols:2">
           <div class="rl-pane" id="rl-tb">
-            <div class="rl-top"><h4>Token Bucket</h4><span class="ns">57 ns · 0 B/op</span></div>
+            <div class="rl-top"><h3>Token Bucket</h3><span class="ns">57 ns · 0 B/op</span></div>
             <div class="tokens" aria-hidden="true"></div>
             <div class="rl-meta"><span class="lvl">10 / 10 tokens</span><span class="nxt">full</span></div>
             <div class="reqs" aria-live="polite"></div>
             <div class="rl-count"><span>200: <b class="c-ok">0</b></span><span>429: <b class="c-no">0</b></span></div>
           </div>
           <div class="rl-pane" id="rl-fw">
-            <div class="rl-top"><h4>Fixed Window</h4><span class="ns">74 ns · 0 B/op</span></div>
+            <div class="rl-top"><h3>Fixed Window</h3><span class="ns">74 ns · 0 B/op</span></div>
             <div class="meter" aria-hidden="true"></div>
             <div class="rl-time"><div class="track"><i></i></div></div>
             <div class="rl-meta"><span class="lvl">0 / 6 used</span><span class="nxt">resets in 10.0 s</span></div>
@@ -127,7 +127,7 @@
         <p class="prose-l">Usage</p>
         <div class="prose-b">
           <p>Two algorithms behind one interface, with pluggable storage (in-memory or Redis) and no external framework dependencies. Middleware keys on <code>path:clientIP</code>, honours <code>X-Forwarded-For</code> / <code>X-Real-IP</code>, and returns <code>429</code> with a <code>Retry-After</code> header.</p>
-          <pre class="code"><span class="c">// Fixed window: 100 requests per minute per client</span>
+          <pre class="code" tabindex="0" role="region" aria-label="Code sample"><span class="c">// Fixed window: 100 requests per minute per client</span>
 fw := limiter.NewFixedWindow(store.NewMemoryStore(time.Minute), 100)
 
 <span class="c">// Token bucket: burst of 20, refill 1 token/sec</span>
@@ -153,7 +153,7 @@ mux.Handle(<span class="ok">"/api/write"</span>, middleware.RateLimit(tb, time.S
             <li><strong>Lua for Redis.</strong> <code>INCR</code> and <code>PEXPIRE</code> are separate commands; a crash between them would leave a key that never expires. The script runs as one atomic unit on the server.</li>
             <li><strong>Variadic window in middleware</strong> keeps the API backward-compatible while letting new callers pass the window for an accurate <code>Retry-After</code>.</li>
           </ul>
-          <pre class="code">BenchmarkFixedWindowAllow-16   16554738   73.74 ns/op   <span class="ok">0 B/op</span>   0 allocs/op
+          <pre class="code" tabindex="0" role="region" aria-label="Code sample">BenchmarkFixedWindowAllow-16   16554738   73.74 ns/op   <span class="ok">0 B/op</span>   0 allocs/op
 BenchmarkTokenBucketAllow-16   19769338   56.72 ns/op   <span class="ok">0 B/op</span>   0 allocs/op</pre>
         </div>
         <aside class="prose-side"><p class="note"><b>Writing</b><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i" target="_blank" rel="noopener">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go ↗</a></p></aside>
@@ -174,7 +174,7 @@ BenchmarkTokenBucketAllow-16   19769338   56.72 ns/op   <span class="ok">0 B/op<
         <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>
         <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a>
         <a href="mailto:amoghtyagi22092005@gmail.com">Email</a>
-        <a class="foot-resume" href="/resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
+        <a class="foot-resume" href="/resume">Resume <span aria-hidden="true">→</span></a>
       </nav>
     </div>
   </footer>
