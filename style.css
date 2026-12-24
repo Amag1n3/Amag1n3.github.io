@@ -139,7 +139,7 @@ h1 {
 h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; color: var(--accent-ink); font-size: 1.08em; }
 .lede { margin-top: 28px; font-size: 1.075rem; line-height: 1.6; color: var(--muted); max-width: 52ch; }
 
-.links { margin-top: auto; padding-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; }
+.links { margin-top: auto; padding-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 0; }
 .links li { display: flex; align-items: center; }
 .links li + li::before { content: ""; width: 1px; height: 14px; background: var(--line); margin: 0 14px; }
 .links a { font-size: 0.95rem; font-weight: 500; border-bottom: 1px solid var(--line); padding-bottom: 1px; transition: border-color .15s, color .15s; }
@@ -421,7 +421,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
   .scale-m-ticks span:last-child { transform: translateX(-100%); }
   .scale-list b { white-space: nowrap; }
   .links li:last-child::before { display: none; }
-  .links li:last-child { flex-basis: 100%; margin-top: 6px; }
+  .links li:last-child { flex-basis: 100%; margin-top: 2px; }
 }
 
 /* ==========================================================
@@ -773,16 +773,17 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 .flow span + span::before { content: "↓"; margin-right: 10px; margin-left: 0; }
 
 /* ---------- Resume ---------- */
-.links .link-actions { gap: 8px; }
+.links .link-actions { flex-basis: 100%; gap: 12px; margin-top: 4px; }
 .links .link-actions::before { display: none; }
 .resume-btn {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
   padding: 5px 10px; border: 1px solid var(--ink); border-radius: 2px;
   background: var(--ink); color: var(--bg);
   transition: background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
 }
 .links .resume-btn span { font-size: 0.9em; color: inherit; transition: transform .2s var(--ease); }
+.links a.resume-btn { padding: 3px 11px 3px 9px; }
 /* Hover/focus label must beat .links a:hover (0,2,1), which otherwise paints it accent-on-accent. */
 .links a.resume-btn:hover,
 .links a.resume-btn:focus-visible { background: var(--accent-ink); border-color: var(--accent-ink); color: #FAF9F5; }
@@ -942,4 +943,17 @@ html.rv .hero [data-rv] { transform: translateY(18px); }
 /* 320px: keep "1 s" left of its tick so it clears "100 s" */
 @media (max-width: 360px) {
   .scale-m-ticks span:nth-child(4) { transform: translateX(-100%); }
+}
+
+/* Hero links: socials on the first line, Copy email + Resume on the next, with room between. */
+@media (max-width: 359px) {
+  .links {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+    column-gap: 22px;
+    row-gap: 2px;
+  }
+  .links li + li::before { display: none; }
+  .links li.link-actions { grid-column: 1 / -1; margin-top: 14px; }
 }
