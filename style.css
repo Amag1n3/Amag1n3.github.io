@@ -3220,3 +3220,177 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
   .btn.magnetic { transform: none !important; }
   .pcard:hover { transform: none; }
 }
+
+/* ---------- Polish: tighter pinned story and mobile navigation ---------- */
+@media (min-width: 861px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story-track {
+      /* Content-sized sticky panel plus 760px of scrub distance. */
+      height: auto;
+      
+    }
+    .story-sticky {
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      align-items: stretch;
+    }
+    .story-track::after { content: ""; display: block; height: 640px; }
+    .story-inner { padding-top: 28px; padding-bottom: 24px; }
+    .story-beats, .story-visual { min-height: 320px; }
+  }
+}
+@media (max-width: 860px) {
+  .jump-m:not(.pj) {
+    padding-right: 36px;
+    scroll-padding-right: 36px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+  html.js .jump-m:not(.pj):not(.has-more) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .jump-m:not(.pj) a { flex-shrink: 0; white-space: nowrap; }
+}
+
+/* Dark-mode contrast */
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #12110F;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #12110F;
+}
+:root[data-theme="dark"] .btn-primary .btn-label,
+:root[data-theme="dark"] .btn-primary .btn-arrow,
+:root[data-theme="dark"] .cc-seg-fence b { color: inherit; }
+:root[data-theme="dark"] .sv-seg-b,
+:root[data-theme="dark"] .cc-seg-fence { color: #12110F; }
+:root[data-theme="dark"] .story-pill.is-active span { color: var(--bg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .btn-primary,
+  :root:not([data-theme]) .btn-primary:hover,
+  :root:not([data-theme]) .sv-seg-b,
+  :root:not([data-theme]) .cc-seg-fence { color: #12110F; }
+  :root:not([data-theme]) .story-pill.is-active span { color: var(--bg); }
+}
+
+.tm-hero h1 { max-width: none; }
+.tenantmove .hash-label, .tm-page .hash-label { width: 178px; }
+
+/* Fill the pinned desktop scene without adding unused space inside it. */
+@media (min-width: 861px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .story-sticky {
+    min-height: calc(100svh - var(--bar-h));
+    display: flex;
+  }
+  .story-inner {
+    display: flex;
+    flex-direction: column;
+    padding-top: 32px;
+    padding-bottom: 28px;
+  }
+  .story-top { align-items: center; margin-bottom: 24px; }
+  .story-head-l h2 { font-size: clamp(2rem, 2.8vw, 2.7rem); }
+  .story-pills { margin-bottom: 28px; }
+  .story-grid { flex: 1; gap: 40px; align-items: stretch; }
+  .story-beats, .story-visual { min-height: 360px; }
+  .beat h3 { font-size: clamp(2rem, 3.5vw, 3.35rem); line-height: 1.04; margin-bottom: 20px; }
+  .beat p { font-size: 17px; line-height: 1.6; }
+  .sv-panel { padding: 30px 32px; }
+  .sv-big-clock { font-size: clamp(4rem, 7vw, 6.5rem); }
+  .sv-lanes { gap: 24px; }
+  .sv-lane-l { font-size: 12px; margin-bottom: 8px; }
+  .sv-track { height: 40px; font-size: 12px; }
+  .sv-tables { flex: 1; grid-auto-rows: 1fr; margin-block: 20px; }
+  .sv-t { font-size: 13px; grid-template-columns: minmax(0,1fr) 120px; }
+  .sv-t i { height: 8px; }
+  .sv-bars { gap: 28px; margin-block: 24px; }
+  .sv-bar-m { font-size: 15px; margin-bottom: 8px; }
+  .sv-bar-t { height: 16px; }
+  .sv-hashes { gap: 16px; }
+  .sv-hrow { padding: 18px; }
+  .sv-vstats strong { font-size: 24px; }
+  .story-fn { margin-top: 20px; }
+}
+@media (max-width: 860px) {
+  .jump-m:not(.pj) {
+    padding-right: 44px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  }
+  html.js .jump-m:not(.pj):not(.has-more) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .hero-v2 .stage-head { align-items: flex-start; }
+  .tm-page .hash-label { width: auto; }
+}
+@media (min-width: 360px) and (max-width: 480px) {
+  .story-pills { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; }
+  .story-pill { justify-content: center; padding: 6px 3px; gap: 3px; font-size: 10.5px; white-space: nowrap; }
+}
+
+/* Sequential transitions keep outgoing and incoming story text from overlapping. */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .beat, .sv-panel { transition: opacity 0.18s ease, transform 0.48s cubic-bezier(0.16, 1, 0.3, 1); }
+  .beat.is-active, .sv-panel.is-active {
+    transition: opacity 0.3s ease 0.18s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+  }
+}
+@media (min-width: 861px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .story-grid { grid-template-rows: minmax(0, 1fr); margin-top: 0; }
+  .story-top { margin-bottom: 16px; }
+  .story-pills { margin-bottom: 20px; }
+  .story-inner > * { flex-shrink: 0; }
+  .story-inner > .story-grid { flex-shrink: 1; flex-grow: 1; }
+}
+@media (max-width: 560px) {
+  .hero-v2 .stage-head { flex-direction: column; gap: 6px; }
+  .hero-v2 .stage-stat { flex-direction: row; align-items: baseline; gap: 8px; }
+}
+
+/* Keep the static hero fallback readable, including on narrow screens. */
+.hero-v2 .canvas-shell .canvas-overlay-static {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 48px 16px 16px;
+  display: none;
+}
+.hero-v2 .canvas-shell.is-static .canvas-overlay-static,
+html:not(.js) .hero-v2 .canvas-shell .canvas-overlay-static { display: flex; }
+.hero-v2 .canvas-overlay-static .db-node {
+  min-width: 0;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.hero-v2 .canvas-overlay-static .db-node strong { font-size: 16px; }
+.hero-v2 .canvas-overlay-static .db-arrow {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 110px;
+}
+@media (max-width: 560px) {
+  .hero-v2 .canvas-shell.is-static .canvas-overlay-static,
+  html:not(.js) .hero-v2 .canvas-shell .canvas-overlay-static {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: 12px;
+    padding-inline: 12px;
+  }
+  .hero-v2 .canvas-overlay-static .db-src { grid-column: 1; grid-row: 1; }
+  .hero-v2 .canvas-overlay-static .db-dst { grid-column: 2; grid-row: 1; }
+  .hero-v2 .canvas-overlay-static .db-arrow { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .beat:not(.is-active), .sv-panel:not(.is-active) {
+    transform: none;
+  }
+  .sv-playhead { transform: translateX(-100%); }
+}

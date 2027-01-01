@@ -62,9 +62,7 @@
   }
 
   /* ---------- 4. Hash-free Smooth Scroll & Progress Rail ---------- */
-  var wheelSync = null;
   function smoothScrollToY(targetY) {
-    if (wheelSync) wheelSync(targetY);
     window.scrollTo({ top: Math.max(0, targetY), behavior: reducedMotion ? "auto" : "smooth" });
   }
 
@@ -109,65 +107,6 @@
   window.addEventListener("scroll", updateRail, { passive: true });
   window.addEventListener("resize", updateRail, { passive: true });
   updateRail();
-
-  /* ---------- 5. Desktop Inertial Wheel Scroll (native-safe) ---------- */
-  if (!reducedMotion && finePointer) {
-    var wTarget = window.scrollY;
-    var wCurrent = window.scrollY;
-    var wRaf = 0;
-    var wActive = false;
-
-    wheelSync = function (y) {
-      wActive = false;
-      if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
-      wTarget = y;
-      wCurrent = y;
-    };
-
-    function wheelTick() {
-      var diff = wTarget - wCurrent;
-      if (Math.abs(diff) < 0.6) {
-        window.scrollTo(0, Math.round(wTarget));
-        wActive = false;
-        wRaf = 0;
-        return;
-      }
-      wCurrent += diff * 0.14;
-      window.scrollTo(0, wCurrent);
-      wRaf = requestAnimationFrame(wheelTick);
-    }
-
-    window.addEventListener("wheel", function (e) {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      // Don't hijack horizontal or inner scrollable elements
-      var el = e.target;
-      while (el && el !== document.body) {
-        var st = getComputedStyle(el);
-        if ((st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight) return;
-        el = el.parentElement;
-      }
-      e.preventDefault();
-      if (!wActive) {
-        wCurrent = window.scrollY;
-        wTarget = window.scrollY;
-        wActive = true;
-      }
-      var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      var delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-      wTarget = clamp(wTarget + delta, 0, maxY);
-      if (!wRaf) wRaf = requestAnimationFrame(wheelTick);
-    }, { passive: false });
-
-    // Yield immediately on keyboard/scrollbar/touch
-    ["keydown", "mousedown", "touchstart"].forEach(function (ev) {
-      window.addEventListener(ev, function () {
-        if (wActive) {
-          wActive = false;
-          if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
-        }
-      }, { passive: true });
-    });
-  }
 
   /* ---------- 6. Split-Text Headline Reveals ---------- */
   if (!reducedMotion) {
@@ -617,13 +556,13 @@
           ctx.fillStyle = pal.accent;
           ctx.font = "600 10px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
-          ctx.fillText("LOCK · " + cutTimerMs.toFixed(2) + " ms", midX, pipeY - 32);
+          ctx.fillText("LOCK · " + cutTimerMs.toFixed(2) + " ms", cW / 2, topY + nodeH + 27);
         } else if (st.id === "cutover" && cutFlipped) {
           var midX2 = (pipeX1 + pipeX2) * 0.5;
           ctx.fillStyle = pal.ok;
           ctx.font = "600 10px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
-          ctx.fillText("ROUTING → TARGET · 68.26 ms", midX2, pipeY - 22);
+          ctx.fillText("ROUTING → TARGET · " + pauseTarget.toFixed(2) + " ms", cW / 2, topY + nodeH + 27);
         } else if (st.id === "verify") {
           var scanP = clamp(prog / 0.65, 0, 1);
           var scanY = lerp(topY + 4, topY + nodeH - 4, scanP);
@@ -638,7 +577,7 @@
           ctx.fillStyle = pal.ok;
           ctx.font = "600 10px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
-          ctx.fillText(prog < 0.65 ? "128-BIT HASH CHECK" : "FULL HASH PASSED ✓", midX3, pipeY - 22);
+          ctx.fillText(prog < 0.65 ? "128-BIT HASH CHECK" : "FULL HASH PASSED ✓", cW / 2, topY + nodeH + 27);
         }
 
         // Source & Target DB nodes
@@ -777,9 +716,10 @@
         return;
       }
       var rect = storyTrack.getBoundingClientRect();
-      var stickyH = window.innerHeight - 57;
+      var stickyH = $(".story-sticky", storyTrack).offsetHeight;
+      var storyTopOffset = parseFloat(getComputedStyle($(".story-sticky", storyTrack)).top) || 0;
       var travel = Math.max(1, storyTrack.offsetHeight - stickyH);
-      var p = clamp((-rect.top + 57) / travel, 0, 1);
+      var p = clamp((-rect.top + storyTopOffset) / travel, 0, 1);
       applyStoryProgress(p);
     }
 
@@ -796,9 +736,10 @@
           return;
         }
         var targets = [0.08, 0.42, 0.68, 0.94];
-        var stickyH = window.innerHeight - 57;
+        var stickyH = $(".story-sticky", storyTrack).offsetHeight;
+      var storyTopOffset = parseFloat(getComputedStyle($(".story-sticky", storyTrack)).top) || 0;
         var travel = Math.max(1, storyTrack.offsetHeight - stickyH);
-        var topY = storyTrack.offsetTop - 57 + travel * targets[i];
+        var topY = storyTrack.getBoundingClientRect().top + window.scrollY - storyTopOffset + travel * targets[i];
         smoothScrollToY(topY);
       });
     });
@@ -1050,4 +991,20 @@
       });
     });
   }
+  /* ---------- Mobile chapter navigation fade ---------- */
+  $$(".jump-m:not(.pj)").forEach(function (nav) {
+    function updateFade() {
+      var remaining = nav.scrollWidth - nav.clientWidth - nav.scrollLeft;
+      nav.classList.toggle("has-more", remaining > 2);
+    }
+    nav.addEventListener("scroll", updateFade, { passive: true });
+    window.addEventListener("resize", updateFade, { passive: true });
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(updateFade);
+      ro.observe(nav);
+    }
+    updateFade();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateFade);
+  });
+
 })();

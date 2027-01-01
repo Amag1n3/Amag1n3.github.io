@@ -68,6 +68,6 @@ window.TENANTMOVE_DATA = {
     { name: "payments", key: "payment_id", phase: "fk-3" },
     { name: "refunds", key: "refund_id", phase: "fk-3" },
     { name: "ledger_entries", key: "entry_id", phase: "fk-4" },
-    { name: "audit_events", key: "event_id (bigserial)", phase: "seq-sync" }
+    { name: "audit_events", key: "event_id", phase: "seq-sync" }
   ]
 };

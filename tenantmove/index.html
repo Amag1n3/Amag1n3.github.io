@@ -163,7 +163,7 @@
             <li class="s-row is-done"><span class="s-n">07</span><span class="s-t">payments</span><span class="s-k">payment_id</span><span class="s-bar"><i></i></span></li>
             <li class="s-row is-done"><span class="s-n">08</span><span class="s-t">refunds</span><span class="s-k">refund_id</span><span class="s-bar"><i></i></span></li>
             <li class="s-row is-done"><span class="s-n">09</span><span class="s-t">ledger_entries</span><span class="s-k">entry_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">10</span><span class="s-t">audit_events</span><span class="s-k">event_id (bigserial)</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">10</span><span class="s-t">audit_events</span><span class="s-k">event_id</span><span class="s-bar"><i></i></span></li>
           </ol>
         </div>
       </div>
@@ -348,3 +348,57 @@
             <li class="vrun-row is-match" data-table="organizations"><span class="vr-name">organizations</span><span class="vr-key">org_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">4a91e0c2…8b3f</code><code class="vr-hash" data-side="dst">4a91e0c2…8b3f</code><span class="vr-st">MATCH</span></li>
             <li class="vrun-row is-match" data-table="users"><span class="vr-name">users</span><span class="vr-key">user_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">7c18b4a9…1e2d</code><code class="vr-hash" data-side="dst">7c18b4a9…1e2d</code><span class="vr-st">MATCH</span></li>
             <li class="vrun-row is-match" data-table="accounts"><span class="vr-name">accounts</span><span class="vr-key">account_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">e204f9b7…6a11</code><code class="vr-hash" data-side="dst">e204f9b7…6a11</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="subscriptions"><span class="vr-name">subscriptions</span><span class="vr-key">sub_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="invoices"><span class="vr-name">invoices</span><span class="vr-key">invoice_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="invoice_lines"><span class="vr-name">invoice_lines</span><span class="vr-key">line_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="payments"><span class="vr-name">payments</span><span class="vr-key">payment_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="refunds"><span class="vr-name">refunds</span><span class="vr-key">refund_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="ledger_entries"><span class="vr-name">ledger_entries</span><span class="vr-key">entry_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="audit_events"><span class="vr-name">audit_events</span><span class="vr-key">event_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">9f4c81e2…3b74</code><code class="vr-hash" data-side="dst">9f4c81e2…3b74</code><span class="vr-st">MATCH</span></li>
+          </ol>
+        </div>
+
+        <div class="hash-compare">
+          <div class="hash-row">
+            <span class="hash-label">SOURCE (ILLUSTRATIVE)</span>
+            <code class="hash-val" id="hash-src">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
+          </div>
+          <div class="hash-row">
+            <span class="hash-label">TARGET (ILLUSTRATIVE)</span>
+            <code class="hash-val" id="hash-dst">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
+          </div>
+        </div>
+
+        <div class="vc-checks">
+          <span id="vc-final-result"><b data-tm="verify.hashMatchLabel">Full hash passed</b> · <b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
+          <span><b data-tm="verify.failedQueriesLabel">0 failed queries</b></span>
+          <button type="button" class="btn-inline" id="replay-verify">Re-run hash check ↻</button>
+        </div>
+      </div>
+
+      <div class="tm-next">
+        <a class="btn btn-outline magnetic" href="/"><span class="btn-label">← Back to portfolio</span></a>
+        <a class="btn btn-primary magnetic" href="/projects/tablediff/"><span class="btn-label">See standalone tablediff</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="foot-name">© 2027 Amogh Tyagi · tenantmove benchmarks</span>
+      <nav class="foot-links" aria-label="Footer links">
+        <a href="/">Home</a>
+        <a href="/projects/tablediff/">tablediff</a>
+        <a href="/projects/whence/">whence</a>
+        <a href="/projects/coalesce/">Coalesce</a>
+        <a href="/projects/rate-limiter/">Rate Limiter</a>
+        <a class="foot-resume" href="/resume">Resume <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+  <script src="/data/tenantmove.js" defer></script>
+  <script src="/script.js" defer></script>
+</body>
+</html>
