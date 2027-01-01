@@ -2417,7 +2417,7 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 .story-pill span {
   color: var(--accent-ink);
@@ -3225,9 +3225,8 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
 @media (min-width: 861px) {
   @media (prefers-reduced-motion: no-preference) {
     .story-track {
-      /* Content-sized sticky panel plus 760px of scrub distance. */
+      /* Content-sized sticky panel plus equal scroll distance for four beats. */
       height: auto;
-      
     }
     .story-sticky {
       height: auto;
@@ -3235,7 +3234,7 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
       max-height: none;
       align-items: stretch;
     }
-    .story-track::after { content: ""; display: block; height: 640px; }
+    .story-track::after { content: ""; display: block; height: 1400px; }
     .story-inner { padding-top: 28px; padding-bottom: 24px; }
     .story-beats, .story-visual { min-height: 320px; }
   }
@@ -3393,4 +3392,276 @@ html:not(.js) .hero-v2 .canvas-shell .canvas-overlay-static { display: flex; }
     transform: none;
   }
   .sv-playhead { transform: translateX(-100%); }
+}
+
+/* ---------- Paired story beats: pinned desktop, normal flow when unpinned ---------- */
+.sv-deltas > div { display: flex; flex-direction: column; gap: 3px; }
+
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .story-grid {
+    --story-gap: 24px;
+    position: relative;
+    display: block;
+    min-height: 320px;
+  }
+  .story-pair {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--story-gap);
+  }
+  .story-visual {
+    position: absolute;
+    inset: 0;
+    left: auto;
+    width: calc((100% - var(--story-gap)) * 0.534884);
+    pointer-events: none;
+  }
+  .beat, .beat.is-active {
+    position: relative;
+    inset: auto;
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
+  .story-pills { margin-bottom: 16px; }
+}
+@media (min-width: 861px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .story-grid { --story-gap: 40px; }
+  .beat, .beat.is-active { padding-top: 28px; }
+  .story-pills { margin-bottom: 16px; }
+}
+
+/* All four beats remain readable without tapping when the story is unpinned. */
+@media (max-width: 860px), (prefers-reduced-motion: reduce) {
+  .story-track { height: auto; }
+  .story-track::after { display: none; content: none; }
+  .story-sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    display: block;
+    overflow: visible;
+  }
+  .story-inner { padding-top: 24px; padding-bottom: 20px; }
+  .story-top { margin-bottom: 14px; gap: 8px; }
+  .story-pills {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 0;
+    padding-bottom: 12px;
+  }
+  .story-pill {
+    justify-content: center;
+    padding: 7px 2px;
+    gap: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .story-prog { display: none; }
+  .story-grid { display: block; min-height: 0; }
+  .story-visual { display: none; }
+  .story-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .story-pair:last-child { border-bottom: 0; padding-bottom: 6px; }
+  .beat, .beat.is-active {
+    position: static;
+    inset: auto;
+    display: flex;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    pointer-events: auto;
+    padding: 0;
+  }
+  .beat-k { margin-bottom: 4px; font-size: 10px; }
+  .beat h3 { font-size: 28px; line-height: 1.06; margin-bottom: 6px; }
+  .beat p { font-size: 13.5px; line-height: 1.45; max-width: none; }
+  .sv-panel, .sv-panel.is-active {
+    position: static;
+    inset: auto;
+    display: flex;
+    opacity: 1;
+    transform: none;
+    transition: none;
+    pointer-events: auto;
+    padding: 12px;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+  }
+  .sv-head { font-size: 10px; letter-spacing: 0.01em; padding-bottom: 6px; flex-wrap: wrap; gap: 4px 8px; }
+  .sv-tables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 12px;
+    margin: 0;
+  }
+  .sv-t { font-size: 10px; grid-template-columns: minmax(0, 1fr) 28px; gap: 5px; }
+  .sv-t i { height: 4px; }
+  .sv-foot { padding-top: 6px; font-size: 10px; gap: 8px; flex-wrap: wrap; }
+  .sv-big-clock { font-size: 32px; margin: 0; }
+  .sv-lanes { gap: 6px; }
+  .sv-badge { padding: 1px 6px; font-size: 9.5px; letter-spacing: 0; }
+  .sv-lane-l { font-size: 10px; margin-bottom: 3px; gap: 8px; }
+  .sv-track { height: 22px; }
+  .sv-bars { gap: 6px; margin: 0; }
+  .sv-bar-m { font-size: 12px; margin-bottom: 3px; }
+  .sv-bar-t { height: 6px; }
+  .sv-deltas { padding-top: 8px; font-size: 10.5px; }
+  .sv-hashes { gap: 4px; margin: 0; }
+  .sv-hrow {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+  .sv-hrow code { font-size: 10px; word-break: normal; overflow-wrap: anywhere; }
+  .sv-vstats { gap: 8px; }
+  .sv-vstats strong { font-size: 13px; }
+  .sv-vstats span { font-size: 11px; }
+  .sv-cta { margin-top: 0; font-size: 11px; }
+  .story-fn { margin-top: 12px; font-size: 10.5px; }
+
+  .js-motion .story-pair.story-pending {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  .js-motion .story-pair {
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-pair { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) {
+  .story-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 40px;
+    align-items: start;
+  }
+}
+@media (max-width: 350px) {
+  .story-pill > span { display: none; }
+}
+
+/* Mobile chapter navigation fits by dropping the chapter numbers. */
+@media (max-width: 860px) {
+  .home-v2 .jump-m:not(.pj) {
+    justify-content: space-between;
+    gap: 8px;
+    padding-left: var(--gut);
+    padding-right: var(--gut);
+    scroll-padding-right: 0;
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+  .home-v2 .jump-m:not(.pj) a .n { display: none; }
+}
+@media (max-width: 360px) {
+  .jump-m:not(.pj) {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 6px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+  .home-v2 .jump-m:not(.pj) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 330px) {
+  .home-v2 .jump-m:not(.pj) {
+    gap: 5px;
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 10px;
+  }
+}
+
+/* Give the simulation subtitle its own stable full-width line. */
+.hero-v2 .stage-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 10px 16px;
+}
+.hero-v2 .stage-title-group { display: contents; }
+.hero-v2 .stage-kicker { grid-column: 1; grid-row: 1; }
+.hero-v2 .stage-stat {
+  grid-column: 2;
+  grid-row: 1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+.hero-v2 .stage-sub {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  white-space: nowrap;
+  line-height: 16px;
+  min-height: 16px;
+}
+@media (max-width: 860px) {
+  .hero-v2 .stage-head { padding: 9px 12px; column-gap: 8px; row-gap: 3px; }
+  .hero-v2 .stage-stat-k { display: none; }
+  .hero-v2 .stage-kicker { font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
+  .hero-v2 .stage-stat-v { font-size: 10px; letter-spacing: 0; }
+  .hero-v2 .stage-sub { font-size: 10.5px; }
+}
+@media (max-width: 380px) {
+  .hero-v2 .stage-kicker { grid-column: 1 / -1; }
+  .hero-v2 .stage-stat { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .hero-v2 .stage-sub { grid-row: 3; font-size: 10.5px; }
+}
+@media (max-width: 350px) {
+  .hero-v2 .stage-sub { font-size: 10px; letter-spacing: -0.01em; }
+}
+
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .story-pair .sv-panel {
+    left: auto;
+    right: 0;
+    width: calc((100% - var(--story-gap)) * 0.534884);
+  }
+}
+
+/* On phones, put both top-row labels on separate, stable rows when they cannot fit together. */
+@media (min-width: 381px) and (max-width: 440px) {
+  .hero-v2 .stage-kicker { grid-column: 1 / -1; grid-row: 1; }
+  .hero-v2 .stage-stat { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .hero-v2 .stage-sub { grid-row: 3; }
+}
+
+@media (max-width: 860px), (prefers-reduced-motion: reduce) {
+  .sv-playhead { transform: translateX(-100%); }
+}
+
+/* Fit the tenantmove chapter navigation on narrow screens as well. */
+@media (max-width: 480px) {
+  .tm-page .jump-m:not(.pj) {
+    justify-content: space-between;
+    gap: 6px;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+  .tm-page .jump-m:not(.pj) a .n { display: none; }
 }

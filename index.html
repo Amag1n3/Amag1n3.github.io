@@ -223,36 +223,13 @@
           </div>
 
           <div class="story-grid">
-            <!-- Left: Beat Narrative Cards -->
-            <div class="story-beats">
+            <div class="story-visual" aria-hidden="true"></div>
+            <div class="story-pair is-active" id="story-beat-1" data-beat-pair="0">
               <article class="beat is-active" data-beat-card="0">
                 <span class="beat-k">BEAT 01 · LOGICAL BACKFILL</span>
                 <h3>Stream <em>1.16M rows</em> across 10 linked tables.</h3>
                 <p>Parent tables copy first while live traffic stays at <b>5,600 ops/s</b> on the shared database. No proxy, no table partition conversion.</p>
               </article>
-
-              <article class="beat" data-beat-card="1">
-                <span class="beat-k">BEAT 02 · THE 68.26 ms CUTOVER</span>
-                <h3>Pause <em>one tenant</em>. Keep everyone else writing.</h3>
-                <p>A targeted database lock pauses only the moving tenant for <b>68.26 ms</b> median [9.66–196.31], drains final changes, syncs ID counters, flips routing, and releases. Other tenants stay at <b>2.95 ms p99</b> with <b>0 failed queries</b>.</p>
-              </article>
-
-              <article class="beat" data-beat-card="2">
-                <span class="beat-k">BEAT 03 · HEAD-TO-HEAD</span>
-                <h3><em>68.26 ms</em> vs 1,336 ms LokaDB<sup class="fn">¹</sup>.</h3>
-                <p>Across 3 runs on PostgreSQL 17.12, tenantmove had <b>0 failed queries</b> while LokaDB<sup class="fn">¹</sup> switched all tenants for <b>1,336 ms</b> with <b>3,938 failed queries</b> and <b>14.8 ms</b> other-tenant p99. At <b>3,016,000 rows</b>, tenantmove paused for <b>78.17 ms</b>.</p>
-              </article>
-
-              <article class="beat" data-beat-card="3">
-                <span class="beat-k">BEAT 04 · POST-RELEASE VERIFY</span>
-                <h3>Prove <em>every row</em> before purging.</h3>
-                <p>Using the consistent snapshot taken during the pause, 128-bit checksums verify all 10 tables in <b>13,929.7 ms</b>: <b>Full hash passed · 0 orphans · 0 failed queries</b>.</p>
-              </article>
-            </div>
-
-            <!-- Right: Live Scrubbed Visual Stage -->
-            <div class="story-visual" aria-live="polite">
-              <!-- Panel 0: Stream -->
               <div class="sv-panel is-active" data-beat-panel="0">
                 <div class="sv-head">
                   <span>10 LINKED TABLES · PARENT FIRST</span>
@@ -272,8 +249,13 @@
                 </div>
                 <div class="sv-foot"><span>1.16M rows · 16,368.2 ms total move</span><span>5,600 ops/s live</span></div>
               </div>
-
-              <!-- Panel 1: Cutover -->
+            </div>
+            <div class="story-pair" id="story-beat-2" data-beat-pair="1">
+              <article class="beat" data-beat-card="1">
+                <span class="beat-k">BEAT 02 · THE 68.26 ms CUTOVER</span>
+                <h3>Pause <em>one tenant</em>. Keep everyone else writing.</h3>
+                <p>A targeted database lock pauses only the moving tenant for <b>68.26 ms</b> median [9.66–196.31], drains final changes, syncs ID counters, flips routing, and releases. Other tenants stay at <b>2.95 ms p99</b> with <b>0 failed queries</b>.</p>
+              </article>
               <div class="sv-panel" data-beat-panel="1">
                 <div class="sv-head">
                   <span>WRITE-PAUSE TIMER (MOVING TENANT ONLY)</span>
@@ -296,8 +278,13 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Panel 2: Compare -->
+            </div>
+            <div class="story-pair" id="story-beat-3" data-beat-pair="2">
+              <article class="beat" data-beat-card="2">
+                <span class="beat-k">BEAT 03 · HEAD-TO-HEAD</span>
+                <h3><em>68.26 ms</em> vs 1,336 ms LokaDB<sup class="fn">¹</sup>.</h3>
+                <p>Across 3 runs on PostgreSQL 17.12, tenantmove had <b>0 failed queries</b> while LokaDB<sup class="fn">¹</sup> switched all tenants for <b>1,336 ms</b> with <b>3,938 failed queries</b> and <b>14.8 ms</b> other-tenant p99. At <b>3,016,000 rows</b>, tenantmove paused for <b>78.17 ms</b>.</p>
+              </article>
               <div class="sv-panel" data-beat-panel="2">
                 <div class="sv-head">
                   <span>WRITE PAUSE · LOG₁₀ SCALE</span>
@@ -318,12 +305,17 @@
                   </div>
                 </div>
                 <div class="sv-deltas">
-                  <div><span>Other p99</span><b>2.95 ms</b> vs 14.8 ms<sup class="fn">¹</sup></div>
-                  <div><span>Failed</span><b>0</b> vs 3,938<sup class="fn">¹</sup></div>
+                  <div><span>Other p99</span> <span><b>2.95 ms</b> vs 14.8 ms<sup class="fn">¹</sup></span></div>
+                  <div><span>Failed</span> <span><b>0</b> vs 3,938<sup class="fn">¹</sup></span></div>
                 </div>
               </div>
-
-              <!-- Panel 3: Verify -->
+            </div>
+            <div class="story-pair" id="story-beat-4" data-beat-pair="3">
+              <article class="beat" data-beat-card="3">
+                <span class="beat-k">BEAT 04 · POST-RELEASE VERIFY</span>
+                <h3>Prove <em>every row</em> before purging.</h3>
+                <p>Using the consistent snapshot taken during the pause, 128-bit checksums verify all 10 tables in <b>13,929.7 ms</b>: <b>Full hash passed · 0 orphans · 0 failed queries</b>.</p>
+              </article>
               <div class="sv-panel" data-beat-panel="3">
                 <div class="sv-head">
                   <span>128-BIT SNAPSHOT VERIFICATION</span>

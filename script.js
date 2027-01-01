@@ -445,31 +445,31 @@
         if (st.id === "sync") {
           cutTimerMs = 0;
           if (stageStateEl) stageStateEl.textContent = "STREAMING · 5,600 ops/s";
-          if (stageSubEl) stageSubEl.textContent = "Logical backfill · 1.16M rows across 10 tables";
+          if (stageSubEl) stageSubEl.textContent = "Backfilling 1.16M rows across 10 tables";
           if (hudTimerEl) hudTimerEl.textContent = "SYNC " + Math.round(prog * 100) + "%";
         } else if (st.id === "cutover") {
           if (prog < 0.18) {
             cutTimerMs = 0;
             if (stageStateEl) stageStateEl.textContent = "DRAINING FINAL CHANGES";
-            if (stageSubEl) stageSubEl.textContent = "Preparing targeted write lock on moved tenant";
+            if (stageSubEl) stageSubEl.textContent = "Preparing to pause the moving tenant";
             if (hudTimerEl) hudTimerEl.textContent = "0.00 ms";
           } else if (prog < 0.56) {
             var pPause = (prog - 0.18) / 0.38;
             cutTimerMs = pauseTarget * (1 - Math.pow(1 - pPause, 2));
             if (stageStateEl) stageStateEl.textContent = "WRITES PAUSED · " + cutTimerMs.toFixed(2) + " ms";
-            if (stageSubEl) stageSubEl.textContent = "Moving tenant locked · other tenants still writing";
+            if (stageSubEl) stageSubEl.textContent = "One tenant locked · others still writing";
             if (hudTimerEl) hudTimerEl.textContent = cutTimerMs.toFixed(2) + " ms";
           } else {
             cutTimerMs = pauseTarget;
             if (stageStateEl) stageStateEl.textContent = "ROUTING ON TARGET · 68.26 ms";
-            if (stageSubEl) stageSubEl.textContent = "Lock released · 0 failed queries · 2.95 ms other p99";
+            if (stageSubEl) stageSubEl.textContent = "Unlocked · 0 failed · 2.95 ms other p99";
             if (hudTimerEl) hudTimerEl.textContent = pauseTarget.toFixed(2) + " ms";
           }
         } else {
           cutTimerMs = pauseTarget;
           var vPct = Math.round(clamp(prog / 0.65, 0, 1) * 100);
           if (stageStateEl) stageStateEl.textContent = prog < 0.65 ? "HASHING 10 TABLES · " + vPct + "%" : "VERIFIED · FULL HASH PASSED";
-          if (stageSubEl) stageSubEl.textContent = prog < 0.65 ? "128-bit snapshot checksums comparing source & target" : "Full hash passed · 0 orphans · 0 failed queries";
+          if (stageSubEl) stageSubEl.textContent = prog < 0.65 ? "Comparing 128-bit source/target checksums" : "Full hash passed · 0 orphans · 0 failed";
           if (hudTimerEl) hudTimerEl.textContent = prog < 0.65 ? "VERIFY " + vPct + "%" : "0 ORPHANS";
         }
 
@@ -658,6 +658,11 @@
     var pauseVal = (D.cutover && D.cutover.pauseMs) || 68.26;
     var activeBeat = -1;
 
+    var beatPairs = $$("[data-beat-pair]", storyTrack);
+    var pillsBox = $(".story-pills", storyTrack);
+    var lastStacked = null;
+    function isStacked() { return reducedMotion || window.innerWidth <= 860; }
+
     function setStoryBeat(idx) {
       if (idx === activeBeat) return;
       activeBeat = idx;
@@ -665,18 +670,23 @@
       beatPanels.forEach(function (el, i) { el.classList.toggle("is-active", i === idx); });
       beatPills.forEach(function (el, i) {
         el.classList.toggle("is-active", i === idx);
-        el.setAttribute("aria-selected", i === idx ? "true" : "false");
+        if (isStacked()) el.removeAttribute("aria-selected");
+        else el.setAttribute("aria-selected", i === idx ? "true" : "false");
+      });
+      beatPairs.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === idx);
+        el.inert = !isStacked() && i !== idx;
       });
     }
 
     function applyStoryProgress(p) {
       if (storyProgFill) storyProgFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
 
-      var idx = p < 0.27 ? 0 : (p < 0.58 ? 1 : (p < 0.80 ? 2 : 3));
+      var idx = Math.min(3, Math.floor(p * 4));
       setStoryBeat(idx);
 
       // Beat 0: scrub 10 tables fill
-      var b0 = clamp(p / 0.25, 0, 1);
+      var b0 = clamp(p / 0.18, 0, 1);
       if (svStreamPct) svStreamPct.textContent = Math.round(b0 * 100) + "%";
       svTables.forEach(function (bar, i) {
         var tP = clamp((b0 * 10 - i * 0.72) / 2.2, 0, 1);
@@ -684,7 +694,7 @@
       });
 
       // Beat 1: scrub cutover timer & playhead
-      var b1 = clamp((p - 0.27) / 0.30, 0, 1);
+      var b1 = clamp((p - 0.25) / 0.18, 0, 1);
       var playP = b1;
       if (svPlayhead) svPlayhead.style.left = (playP * 100).toFixed(1) + "%";
       if (b1 < 0.34) {
@@ -703,16 +713,62 @@
       }
 
       // Beat 2: scrub comparison bars
-      var b2 = clamp((p - 0.56) / 0.16, 0, 1);
+      var b2 = clamp((p - 0.50) / 0.12, 0, 1);
       svBars.forEach(function (bar) {
         bar.style.transform = "scaleX(" + (0.15 + 0.85 * b2).toFixed(3) + ")";
       });
     }
 
     var storyDue = 0;
+
+    var stackObserver = null;
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      stackObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+            entry.target.classList.remove("story-pending");
+            stackObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.01 });
+    }
+
     function onStoryScroll() {
-      if (reducedMotion || window.innerWidth <= 860) {
-        if (activeBeat < 0) { applyStoryProgress(1); setStoryBeat(0); }
+      var stacked = isStacked();
+      if (stacked !== lastStacked) {
+        lastStacked = stacked;
+        activeBeat = -1;
+        storyTrack.classList.toggle("is-stacked", stacked);
+        if (stacked) {
+          pillsBox.removeAttribute("role");
+        } else {
+          pillsBox.setAttribute("role", "tablist");
+        }
+        beatPairs.forEach(function (el) {
+          el.classList.remove("story-pending");
+          if (stackObserver) stackObserver.unobserve(el);
+          if (stacked && stackObserver && el.getBoundingClientRect().top > window.innerHeight) {
+            el.classList.add("story-pending");
+            stackObserver.observe(el);
+          }
+        });
+        if (stacked) {
+          applyStoryProgress(1);
+          setStoryBeat(0);
+        }
+      }
+
+      if (stacked) {
+        var bar = $("#site-bar");
+        var line = (bar ? bar.offsetHeight : 56) + 100;
+        var current = 0;
+        beatPairs.forEach(function (el, i) {
+          if (el.getBoundingClientRect().top <= line) current = i;
+          if (el.classList.contains("story-pending") && el.getBoundingClientRect().bottom < 0) {
+            el.classList.remove("story-pending");
+          }
+        });
+        setStoryBeat(current);
         return;
       }
       var rect = storyTrack.getBoundingClientRect();
@@ -731,27 +787,27 @@
 
     beatPills.forEach(function (pill, i) {
       pill.addEventListener("click", function () {
-        if (reducedMotion || window.innerWidth <= 860) {
-          setStoryBeat(i);
+        if (isStacked()) {
+          var target = beatPairs[i];
+          target.classList.remove("story-pending");
+          var bar = $("#site-bar");
+          var offset = (bar ? bar.offsetHeight : 56) + 12;
+          var targetY = 0;
+          for (var node = target; node; node = node.offsetParent) targetY += node.offsetTop;
+          smoothScrollToY(targetY - offset);
           return;
         }
-        var targets = [0.08, 0.42, 0.68, 0.94];
         var stickyH = $(".story-sticky", storyTrack).offsetHeight;
-      var storyTopOffset = parseFloat(getComputedStyle($(".story-sticky", storyTrack)).top) || 0;
+        var storyTopOffset = parseFloat(getComputedStyle($(".story-sticky", storyTrack)).top) || 0;
         var travel = Math.max(1, storyTrack.offsetHeight - stickyH);
-        var topY = storyTrack.getBoundingClientRect().top + window.scrollY - storyTopOffset + travel * targets[i];
+        var topY = storyTrack.getBoundingClientRect().top + window.scrollY - storyTopOffset + travel * (i + 0.8) / 4;
         smoothScrollToY(topY);
       });
     });
 
     window.addEventListener("scroll", reqStoryScroll, { passive: true });
     window.addEventListener("resize", reqStoryScroll, { passive: true });
-    if (reducedMotion || window.innerWidth <= 860) {
-      applyStoryProgress(1);
-      setStoryBeat(0);
-    } else {
-      onStoryScroll();
-    }
+    onStoryScroll();
   }
 
   /* ---------- 12. Cutover Console (/tenantmove/) ---------- */
