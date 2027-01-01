@@ -151,7 +151,7 @@
         <div class="schema-panel" aria-labelledby="schema-h">
           <div class="schema-head">
             <span id="schema-h">10 linked SaaS/fintech tables · copied parent tables first</span>
-            <span class="schema-sub">PG 17.12 · logical replication</span>
+            <span class="schema-sub">PostgreSQL 17.12 · logical replication</span>
           </div>
           <ol class="schema-rows" id="schema-rows">
             <li class="s-row is-done"><span class="s-n">01</span><span class="s-t">organizations</span><span class="s-k">org_id</span><span class="s-bar"><i></i></span></li>
@@ -211,7 +211,7 @@
 
           <div class="cc-lane" id="lane-others">
             <div class="cc-lane-meta">
-              <span class="lane-name">other tenants <span class="lane-role">(48 conns · 5,600 ops/s shared load)</span></span>
+              <span class="lane-name">other tenants <span class="lane-role">(48 connections · 5,600 ops/s shared load)</span></span>
               <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON ORIGINAL DB</span>
             </div>
             <div class="cc-track cc-track-ok">
@@ -260,7 +260,7 @@
         <div class="bench-card">
           <div class="bench-h">
             <h3>Collateral impact on live traffic</h3>
-            <span>PG 17.12 · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant · <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span></span>
+            <span>PostgreSQL 17.12 · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant · <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span></span>
           </div>
           <dl class="delta-list">
             <div class="delta-row">
@@ -327,24 +327,24 @@
         <div class="vc-top">
           <div>
             <span class="vc-k">ILLUSTRATIVE 10-TABLE CHECKSUM RUN · BENCHMARK SCHEMA</span>
-            <p class="vc-sub">Fresh illustrative 128-bit hex per run · real benchmark result: <b data-tm="verify.hashMatchLabel">Full hash passed</b>, <b data-tm="verify.orphanRowsLabel">0 orphans</b>, <b data-tm="verify.hashTimeLabel">13,929.7 ms</b> median of 3 runs</p>
+            <p class="vc-sub">Fresh illustrative 128-bit checksums per run · real benchmark result: <b data-tm="verify.hashMatchLabel">Full hash passed</b>, <b data-tm="verify.orphanRowsLabel">0 orphans</b>, <b data-tm="verify.hashTimeLabel">13,929.7 ms</b> median of 3 runs</p>
           </div>
           <div class="vc-stamp" id="vc-stamp">
             <span class="vc-stamp-dot" aria-hidden="true"></span>
-            <span id="vc-stamp-text">VERIFIED · FULL HASH PASSED</span>
+            <span id="vc-stamp-text">VERIFIED · 10 / 10</span>
           </div>
         </div>
 
         <div class="vrun-overall">
           <div class="vrun-overall-meta">
-            <span id="vrun-progress-label">10 / 10 tables matched · 0 orphans</span>
-            <span id="vrun-run-id">Run #1 · illustrative digests</span>
+            <span id="vrun-progress-label">10 / 10 tables matched</span>
+            <span id="vrun-run-id">Run #1 · illustrative checksums</span>
           </div>
           <div class="vrun-track"><i id="vrun-overall-fill" style="width: 100%"></i></div>
         </div>
 
         <div class="vrun-table-wrap">
-          <ol class="vrun-list" id="vrun-list" aria-label="10 benchmark schema tables checksum progress">
+          <ol class="vrun-list" id="vrun-list" aria-label="Checksum progress for 10 benchmark tables">
             <li class="vrun-row is-match" data-table="organizations"><span class="vr-name">organizations</span><span class="vr-key">org_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">4a91e0c2…8b3f</code><code class="vr-hash" data-side="dst">4a91e0c2…8b3f</code><span class="vr-st">MATCH</span></li>
             <li class="vrun-row is-match" data-table="users"><span class="vr-name">users</span><span class="vr-key">user_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">7c18b4a9…1e2d</code><code class="vr-hash" data-side="dst">7c18b4a9…1e2d</code><span class="vr-st">MATCH</span></li>
             <li class="vrun-row is-match" data-table="accounts"><span class="vr-name">accounts</span><span class="vr-key">account_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">e204f9b7…6a11</code><code class="vr-hash" data-side="dst">e204f9b7…6a11</code><span class="vr-st">MATCH</span></li>
@@ -361,17 +361,17 @@
         <div class="hash-compare">
           <div class="hash-row">
             <span class="hash-label">SOURCE (ILLUSTRATIVE)</span>
-            <code class="hash-val" id="hash-src">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
+            <code class="hash-val" id="hash-src" data-reserve="00000000 00000000 00000000 00000000"><span>9f4c81e2 3a07d5b1 6c2e940a d18f3b74</span></code>
           </div>
           <div class="hash-row">
             <span class="hash-label">TARGET (ILLUSTRATIVE)</span>
-            <code class="hash-val" id="hash-dst">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
+            <code class="hash-val" id="hash-dst" data-reserve="00000000 00000000 00000000 00000000"><span>9f4c81e2 3a07d5b1 6c2e940a d18f3b74</span></code>
           </div>
         </div>
 
         <div class="vc-checks">
           <span id="vc-final-result"><b data-tm="verify.hashMatchLabel">Full hash passed</b> · <b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
-          <span><b data-tm="verify.failedQueriesLabel">0 failed queries</b></span>
+          <span id="vc-failed-result"><b data-tm="verify.failedQueriesLabel">0 failed queries</b></span>
           <button type="button" class="btn-inline" id="replay-verify">Re-run hash check ↻</button>
         </div>
       </div>

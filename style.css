@@ -3665,3 +3665,85 @@ html:not(.js) .hero-v2 .canvas-shell .canvas-overlay-static { display: flex; }
   }
   .tm-page .jump-m:not(.pj) a .n { display: none; }
 }
+
+/* ---------- Neutral pending states for checksum verification ---------- */
+#verify-card .vc-stamp.is-running {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+#verify-card .vc-stamp.is-running .vc-stamp-dot { background: var(--muted); }
+#verify-card .vrun-row.is-queued .vr-prog i,
+#verify-card .vrun-row.is-hashing .vr-prog i { background: var(--muted); }
+#verify-card .vrun-row.is-queued .vr-hash,
+#verify-card .vrun-row.is-queued .vr-st,
+#verify-card .vrun-row.is-hashing .vr-hash,
+#verify-card .vrun-row.is-hashing .vr-st { color: var(--muted); }
+#verify-card .vrun-row.is-hashing .vr-hash {
+  border-color: var(--line-strong);
+  background: linear-gradient(100deg, var(--surface) 20%, var(--surface-2) 50%, var(--surface) 80%);
+  background-size: 200% 100%;
+  animation: verify-shimmer 1s linear infinite;
+}
+#verify-card .vrun-row.is-hashing .vr-st { color: var(--ink-2); }
+#verify-card.is-verifying .hash-val { color: var(--muted); }
+#verify-card.is-verifying .vc-checks,
+#verify-card.is-verifying #vc-final-result { color: var(--muted); }
+#verify-card:not(.is-verifying) .hash-val,
+#verify-card:not(.is-verifying) #vc-final-result,
+#verify-card:not(.is-verifying) #vc-final-result b { color: var(--pass); }
+#verify-card .btn-inline {
+  color: var(--ink-2);
+  border-color: var(--line-strong);
+}
+#verify-card .btn-inline:hover,
+#verify-card .btn-inline:active {
+  color: var(--ink);
+  border-color: var(--ink-2);
+  background: var(--surface-2);
+}
+#verify-card :focus-visible { outline-color: var(--ink); }
+#verify-card ::selection { background: var(--surface-2); color: var(--ink); }
+
+@keyframes verify-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #verify-card .vrun-row.is-hashing .vr-hash { animation: none; }
+}
+[data-beat-panel="3"] .sv-head,
+[data-beat-panel="3"] .sv-cta { color: var(--ink-2); }
+
+/* Reserve the same space before and after the checksum run resolves. */
+#verify-card .hash-val {
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+}
+#verify-card .hash-val::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+  grid-area: 1 / 1;
+}
+#verify-card .hash-val > span { grid-area: 1 / 1; }
+@media (max-width: 640px) {
+  #verify-card .hash-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  #verify-card .vc-checks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+  #verify-card .vc-checks .btn-inline {
+    justify-self: start;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+}

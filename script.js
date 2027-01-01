@@ -474,7 +474,7 @@
         }
 
         // Main migration pipe
-        ctx.strokeStyle = cutPaused ? pal.accent : (cutFlipped ? pal.ok : pal.nodeBorder);
+        var verifyPending = st.id === "verify" && prog < 0.65;         ctx.strokeStyle = cutPaused ? pal.accent : (verifyPending ? pal.muted : (cutFlipped ? pal.ok : pal.nodeBorder));
         ctx.lineWidth = cutPaused ? 2.5 : 1.5;
         ctx.setLineDash(cutPaused ? [5, 5] : []);
         ctx.beginPath();
@@ -529,7 +529,7 @@
             }
           }
 
-          ctx.fillStyle = st.id === "verify" ? pal.ok : (cutFlipped ? pal.ok : pal.accent);
+          ctx.fillStyle = verifyPending ? pal.muted : (st.id === "verify" ? pal.ok : (cutFlipped ? pal.ok : pal.accent));
           ctx.globalAlpha = cutPaused ? 0.45 : 0.92;
           ctx.beginPath();
           ctx.arc(px, py, mp.sz, 0, Math.PI * 2);
@@ -566,7 +566,7 @@
         } else if (st.id === "verify") {
           var scanP = clamp(prog / 0.65, 0, 1);
           var scanY = lerp(topY + 4, topY + nodeH - 4, scanP);
-          ctx.strokeStyle = pal.ok;
+          ctx.strokeStyle = verifyPending ? pal.muted : pal.ok;
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(srcX + 4, scanY); ctx.lineTo(srcX + nodeW - 4, scanY);
@@ -574,7 +574,7 @@
           ctx.stroke();
 
           var midX3 = (pipeX1 + pipeX2) * 0.5;
-          ctx.fillStyle = pal.ok;
+          ctx.fillStyle = verifyPending ? pal.muted : pal.ok;
           ctx.font = "600 10px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(prog < 0.65 ? "128-BIT HASH CHECK" : "FULL HASH PASSED ✓", cW / 2, topY + nodeH + 27);
@@ -604,11 +604,11 @@
         }
 
         drawNode(srcX, "SOURCE · SHARED", "Multi-tenant", cutFlipped ? "others active" : "1.16M + others", cutPaused ? pal.accent : null);
-        drawNode(dstX, "TARGET · NEW", "Dedicated DB", st.id === "verify" ? "hash matched" : (cutFlipped ? "writes live" : "backfilling"), (cutFlipped || st.id === "verify") ? pal.ok : null);
+        drawNode(dstX, "TARGET · NEW", "Dedicated DB", st.id === "verify" ? (verifyPending ? "checking…" : "hash matched") : (cutFlipped ? "writes live" : "backfilling"), verifyPending ? null : ((cutFlipped || st.id === "verify") ? pal.ok : null));
 
         // Subtle pointer reticle on desktop
         if (ptr.on) {
-          ctx.strokeStyle = pal.accentSoft;
+          ctx.strokeStyle = st.id === "verify" ? pal.nodeBorder : pal.accentSoft;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2);
@@ -831,7 +831,7 @@
         if (ccMs) ccMs.textContent = "0.00";
         if (ccState) ccState.textContent = "PRE-CUTOVER · STREAMING TO TARGET";
         if (ccMoved) ccMoved.textContent = "ORIGINAL DB ACTIVE";
-        if (ccPhase) ccPhase.textContent = "t-0 ms · Backfill tail";
+        if (ccPhase) ccPhase.textContent = "Before pause · final copy";
       } else if (p < 56) {
         var frac = (p - 36) / 20;
         var ms = (pauseMs * frac).toFixed(2);
@@ -883,6 +883,9 @@
     var vrunOverallFill = $("#vrun-overall-fill");
     var hashSrcEl = $("#hash-src");
     var hashDstEl = $("#hash-dst");
+    var finalResult = $("#vc-final-result");
+    var failedResult = $("#vc-failed-result");
+    var finalHTML = finalResult.innerHTML;
     var vRows = $$(".vrun-row", vrunList);
     var runCount = 1;
     var verifyTimers = [];
@@ -910,58 +913,61 @@
       verifyRafs = [];
     }
 
+    function setRow(row, state, progress, value) {
+      row.classList.toggle("is-queued", state === "QUEUED");
+      row.classList.toggle("is-hashing", state === "HASHING");
+      row.classList.toggle("is-match", state === "MATCH");
+      $(".vr-prog i", row).style.width = progress + "%";
+      $$(".vr-hash", row).forEach(function (el) { el.textContent = value; });
+      $(".vr-st", row).textContent = state;
+    }
+
+    function pendingStatus(completed) {
+      verifyCard.classList.add("is-verifying");
+      vcStamp.classList.add("is-running");
+      var progress = completed + " / " + vRows.length + " tables matched";
+      vcStampText.textContent = "VERIFYING · " + completed + " / " + vRows.length;
+      vrunProgLabel.textContent = progress;
+      finalResult.textContent = "Checking tables · " + completed + " / " + vRows.length;
+      if (failedResult) failedResult.style.visibility = "hidden";
+      hashSrcEl.firstElementChild.textContent = "computing…";
+      hashDstEl.firstElementChild.textContent = "computing…";
+      vrunOverallFill.style.width = Math.round(completed / vRows.length * 100) + "%";
+    }
+
+    function resolveStatus(aggDigest) {
+      var matched = vRows.every(function (row) {
+        return row.classList.contains("is-match") &&
+          $('.vr-hash[data-side="src"]', row).textContent === $('.vr-hash[data-side="dst"]', row).textContent;
+      });
+      if (!matched) return;
+      verifyCard.classList.remove("is-verifying");
+      vcStamp.classList.remove("is-running");
+      vcStampText.textContent = "VERIFIED · 10 / 10";
+      vrunProgLabel.textContent = vRows.length + " / " + vRows.length + " tables matched";
+      hashSrcEl.firstElementChild.textContent = fmt128(aggDigest);
+      hashDstEl.firstElementChild.textContent = fmt128(aggDigest);
+      finalResult.innerHTML = finalHTML;
+      if (failedResult) failedResult.style.visibility = "";
+      vrunOverallFill.style.width = "100%";
+    }
+
     function runVerifyAnimation() {
       clearVerifyRun();
       runCount++;
       var total = vRows.length;
       var tableDigests = vRows.map(function () { return randomHex(16); });
       var aggDigest = randomHex(16);
-
-      if (vrunRunId) vrunRunId.textContent = "Run #" + runCount + " · fresh illustrative digests";
+      vrunRunId.textContent = "Run #" + runCount + " · fresh illustrative values";
 
       if (reducedMotion) {
-        vRows.forEach(function (row, i) {
-          row.classList.remove("is-queued", "is-hashing");
-          row.classList.add("is-match");
-          var bar = $(".vr-prog i", row);
-          if (bar) bar.style.width = "100%";
-          var sh = shortHex(tableDigests[i]);
-          var sEl = $('.vr-hash[data-side="src"]', row);
-          var dEl = $('.vr-hash[data-side="dst"]', row);
-          var stEl = $(".vr-st", row);
-          if (sEl) sEl.textContent = sh;
-          if (dEl) dEl.textContent = sh;
-          if (stEl) stEl.textContent = "MATCH";
-        });
-        if (vrunOverallFill) vrunOverallFill.style.width = "100%";
-        if (vrunProgLabel) vrunProgLabel.textContent = total + " / " + total + " tables matched · 0 orphans";
-        if (hashSrcEl) hashSrcEl.textContent = fmt128(aggDigest);
-        if (hashDstEl) hashDstEl.textContent = fmt128(aggDigest);
-        if (vcStamp) vcStamp.classList.remove("is-running");
-        if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
+        vRows.forEach(function (row, i) { setRow(row, "MATCH", 100, shortHex(tableDigests[i])); });
+        resolveStatus(aggDigest);
         return;
       }
 
-      // Reset all 10 tables to QUEUED
-      if (vcStamp) vcStamp.classList.add("is-running");
-      if (vcStampText) vcStampText.textContent = "HASHING 10 TABLES…";
-      if (vrunOverallFill) vrunOverallFill.style.width = "0%";
-      if (vrunProgLabel) vrunProgLabel.textContent = "0 / " + total + " tables matched · computing checksums…";
-      if (hashSrcEl) hashSrcEl.textContent = "computing 128-bit snapshot…";
-      if (hashDstEl) hashDstEl.textContent = "computing 128-bit snapshot…";
-
-      vRows.forEach(function (row) {
-        row.classList.remove("is-match", "is-hashing");
-        row.classList.add("is-queued");
-        var bar = $(".vr-prog i", row);
-        if (bar) bar.style.width = "0%";
-        var sEl = $('.vr-hash[data-side="src"]', row);
-        var dEl = $('.vr-hash[data-side="dst"]', row);
-        var stEl = $(".vr-st", row);
-        if (sEl) sEl.textContent = "············";
-        if (dEl) dEl.textContent = "············";
-        if (stEl) stEl.textContent = "QUEUED";
-      });
+      vRows.forEach(function (row) { setRow(row, "QUEUED", 0, "queued"); });
+      pendingStatus(0);
 
       var completed = 0;
       var staggerMs = 210;
@@ -969,42 +975,20 @@
 
       vRows.forEach(function (row, i) {
         var tid = setTimeout(function () {
-          row.classList.remove("is-queued");
-          row.classList.add("is-hashing");
-          var bar = $(".vr-prog i", row);
-          var sEl = $('.vr-hash[data-side="src"]', row);
-          var dEl = $('.vr-hash[data-side="dst"]', row);
-          var stEl = $(".vr-st", row);
-          if (stEl) stEl.textContent = "HASHING";
-
+          setRow(row, "HASHING", 0, "hashing…");
           var t0 = performance.now();
           function step(now) {
             var p = clamp((now - t0) / rowDurMs, 0, 1);
-            if (bar) bar.style.width = Math.round(p * 100) + "%";
             if (p < 1) {
-              if (sEl) sEl.textContent = shortHex(randomHex(8));
-              if (dEl) dEl.textContent = shortHex(randomHex(8));
+              $(".vr-prog i", row).style.width = Math.round(p * 100) + "%";
               verifyRafs.push(requestAnimationFrame(step));
             } else {
-              var finalShort = shortHex(tableDigests[i]);
-              if (sEl) sEl.textContent = finalShort;
-              if (dEl) dEl.textContent = finalShort;
-              row.classList.remove("is-hashing");
-              row.classList.add("is-match");
-              if (stEl) stEl.textContent = "MATCH";
+              setRow(row, "MATCH", 100, shortHex(tableDigests[i]));
               completed++;
-              var overallPct = Math.round((completed / total) * 100);
-              if (vrunOverallFill) vrunOverallFill.style.width = overallPct + "%";
               if (completed < total) {
-                if (vrunProgLabel) vrunProgLabel.textContent = completed + " / " + total + " tables matched · computing checksums…";
-                if (hashSrcEl) hashSrcEl.textContent = fmt128(randomHex(16));
-                if (hashDstEl) hashDstEl.textContent = fmt128(randomHex(16));
+                pendingStatus(completed);
               } else {
-                if (vrunProgLabel) vrunProgLabel.textContent = total + " / " + total + " tables matched · 0 orphans";
-                if (hashSrcEl) hashSrcEl.textContent = fmt128(aggDigest);
-                if (hashDstEl) hashDstEl.textContent = fmt128(aggDigest);
-                if (vcStamp) vcStamp.classList.remove("is-running");
-                if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
+                resolveStatus(aggDigest);
                 var live = $("#live");
                 if (live) live.textContent = "Illustrative 10-table hash check complete: full hash passed, 0 orphans.";
               }
@@ -1021,6 +1005,9 @@
     // Auto-run once when scrolled into view (non-reduced motion)
     if (!reducedMotion && "IntersectionObserver" in window) {
       var vAutoDone = false;
+      vRows.forEach(function (row) { setRow(row, "QUEUED", 0, "queued"); });
+      pendingStatus(0);
+      vcStampText.textContent = "WAITING TO VERIFY";
       var vIO = new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting && !vAutoDone) {
           vAutoDone = true;

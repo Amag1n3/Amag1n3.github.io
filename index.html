@@ -206,7 +206,7 @@
               <h2 id="story-h">One tenant moved out of a live Postgres database in four beats.</h2>
             </div>
             <div class="story-head-r">
-              <span class="local-badge">Local Go build · plain PG 17.12 · no proxy</span>
+              <span class="local-badge">Local Go build · plain PostgreSQL 17.12 · no proxy</span>
               <a class="btn btn-primary magnetic" href="/tenantmove/">
                 <span class="btn-label">Full benchmark &amp; console</span>
                 <span class="btn-arrow" aria-hidden="true">→</span>
@@ -254,7 +254,7 @@
               <article class="beat" data-beat-card="1">
                 <span class="beat-k">BEAT 02 · THE 68.26 ms CUTOVER</span>
                 <h3>Pause <em>one tenant</em>. Keep everyone else writing.</h3>
-                <p>A targeted database lock pauses only the moving tenant for <b>68.26 ms</b> median [9.66–196.31], drains final changes, syncs ID counters, flips routing, and releases. Other tenants stay at <b>2.95 ms p99</b> with <b>0 failed queries</b>.</p>
+                <p>A targeted database lock pauses only the moving tenant for <b>68.26 ms</b> median (range 9.66–196.31 ms), copies final changes, updates ID counters, switches traffic, and releases. Other tenants stay at <b>2.95 ms p99</b> with <b>0 failed queries</b>.</p>
               </article>
               <div class="sv-panel" data-beat-panel="1">
                 <div class="sv-head">
@@ -287,7 +287,7 @@
               </article>
               <div class="sv-panel" data-beat-panel="2">
                 <div class="sv-head">
-                  <span>WRITE PAUSE · LOG₁₀ SCALE</span>
+                  <span>WRITE PAUSE · LOGARITHMIC SCALE</span>
                   <span>MEDIANS OF 3 RUNS</span>
                 </div>
                 <div class="sv-bars">
@@ -326,7 +326,7 @@
                   <div class="sv-hrow"><span>TARGET</span><code>9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code></div>
                 </div>
                 <div class="sv-vstats">
-                  <div><strong>0 orphans</strong><span>FK checks across 10 tables</span></div>
+                  <div><strong>0 orphans</strong><span>Checked for missing related records across 10 tables</span></div>
                   <div><strong>13,929.7 ms</strong><span>post-release full hash</span></div>
                 </div>
                 <a class="sv-cta" href="/tenantmove/#verify">Run the live 10-table animated hash verifier →</a>
@@ -448,7 +448,7 @@
         <article class="scell">
           <h3>Respondent Onboarding</h3>
           <p class="scell-m">OTP per <code>caseId</code> · fails loudly</p>
-          <p>SMS-link UI and backend turning legal notices into plain next steps; per-caseId rate limit blocks enumeration.</p>
+          <p>SMS-link UI and backend turning legal notices into plain next steps; a rate limit per case prevents automated guessing of case IDs.</p>
         </article>
         <article class="scell">
           <h3>Proposal AI</h3>
