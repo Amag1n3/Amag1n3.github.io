@@ -3,9 +3,9 @@
   document.documentElement.classList.add("js");
 
   var TM = window.TENANTMOVE_DATA || {
-    scale: { totalRowsLabel: "3.46M", movedRowsLabel: "1.16M", opsPerSecLabel: "5,600 ops/s", syncRateLabel: "587k rows/s", peakLagLabel: "102.6 KB" },
-    cutover: { pauseMs: 415, pauseLabel: "415 ms", lokadbSwitchMs: 1336, lokadbSwitchLabel: "1,336 ms", offlineMs: 16400, offlineLabel: "16.4 s", otherP99Label: "3.02 ms", lokadbOtherP99Label: "14.8 ms", failedQueriesLabel: "0", lokadbFailedQueriesLabel: "3,938" },
-    verify: { hashMatchLabel: "Full hash match", orphanRowsLabel: "0 orphan rows", failedQueriesLabel: "0 failed queries" },
+    scale: { movedRowsLabel: "1.16M", opsPerSecLabel: "5,600 ops/s", totalMoveLabel: "16,368.2 ms" },
+    cutover: { pauseMs: 68.26, pauseLabel: "68.26 ms", lokadbSwitchMs: 1336.24, lokadbSwitchLabel: "1,336 ms", offlineMs: 15768, offlineLabel: "15,768.0 ms", otherP99Label: "2.95 ms", lokadbOtherP99Label: "14.8 ms", failedQueriesLabel: "0", lokadbFailedQueriesLabel: "3,938" },
+    verify: { hashMatchLabel: "Full hash passed", orphanRowsLabel: "0 orphans", failedQueriesLabel: "0 failed queries" },
     tables: [
       { name: "organizations" }, { name: "users" }, { name: "accounts" }, { name: "subscriptions" },
       { name: "invoices" }, { name: "invoice_lines" }, { name: "payments" }, { name: "refunds" },
@@ -26,17 +26,29 @@
     if (val !== undefined) el.textContent = String(val);
   });
 
-  // Update benchmark bar widths proportionally from TM.cutover
+  // Logarithmic comparison bars: 1 ms is the baseline, offline move is full width.
   var barFills = document.querySelectorAll(".bar-fill[data-bar-pct]");
   if (barFills.length === 3 && TM.cutover && TM.cutover.offlineMs) {
     var maxMs = TM.cutover.offlineMs;
-    var pcts = [
-      Math.max(2, (TM.cutover.pauseMs / maxMs) * 100),
-      Math.max(4, (TM.cutover.lokadbSwitchMs / maxMs) * 100),
-      100
-    ];
+    var pcts = [TM.cutover.pauseMs, TM.cutover.lokadbSwitchMs, maxMs].map(function (ms) {
+      return Math.min(100, Math.max(3, Math.log10(Math.max(1, ms)) / Math.log10(maxMs) * 100));
+    });
     barFills.forEach(function (el, i) { el.style.setProperty("--pct", pcts[i].toFixed(2) + "%"); });
   }
+
+  function formatPause(ms) {
+    return Number(ms).toFixed(2);
+  }
+  document.querySelectorAll("[data-tm-scale]").forEach(function (el) {
+    var path = el.getAttribute("data-tm-scale");
+    var ms = getPath(TM, path);
+    if (!ms) return;
+    var label = getPath(TM, path.replace("Ms", "Label"));
+    el.style.setProperty("--x", (Math.log10(ms * 1e6) / 11 * 100).toFixed(1) + "%");
+    el.setAttribute("data-v", label);
+    var strong = el.querySelector(".pt-l b");
+    if (strong) strong.textContent = label;
+  });
 
   // 2. Theme toggle (persisted in localStorage)
   var themeBtn = document.getElementById("theme-toggle");
@@ -95,8 +107,8 @@
   var navLinks = Array.prototype.slice.call(document.querySelectorAll(".jump a[data-scroll]"));
   var phaseLabels = {
     hero: "STREAMING",
-    sync: "SYNCING 1.16M",
-    cutover: "FENCED " + TM.cutover.pauseMs + "ms",
+    sync: "SYNCING " + TM.scale.movedRowsLabel,
+    cutover: "FENCED " + TM.cutover.pauseLabel,
     verify: "HASH MATCH",
     systems: "GO SYSTEMS",
     sama: "SAMA PROD",
@@ -279,7 +291,7 @@
     if (!reduce && dt > 0) {
       if (sim.phase === "cutover") {
         sim.cutoverT = Math.min(1, sim.cutoverT + dt * 0.38);
-        var msNow = Math.round(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs);
+        var msNow = formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs);
         if (stagePauseEl) stagePauseEl.textContent = msNow + " ms";
         if (sim.cutoverT >= 0.62 && stageStateEl) {
           stageStateEl.textContent = "ROUTED TO TARGET";
@@ -322,7 +334,7 @@
     }
 
     var isVerified = sim.phase === "verify" && (reduce || sim.verifyT >= 0.95);
-    drawChamber(srcX, "SOURCE · SHARED", "pg_src:55532", TM.scale.totalRowsLabel + " rows", false);
+    drawChamber(srcX, "SOURCE · SHARED", "pg_src:55532", "Multi-tenant", false);
     drawChamber(dstX, "TARGET · DEDICATED", "pg_dst:55533", TM.scale.movedRowsLabel + " rows", isVerified);
 
     // Source tenant blocks inside SOURCE chamber
@@ -444,7 +456,7 @@
       ctx.setLineDash([]);
 
       // Pill label at top of fence
-      var gateText = isFenced ? "FENCE · " + Math.round(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs) + " ms" : "RELEASED · " + TM.cutover.pauseLabel;
+      var gateText = isFenced ? "FENCE · " + formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs) + " ms" : "RELEASED · " + TM.cutover.pauseLabel;
       ctx.font = "600 10px 'JetBrains Mono', monospace";
       var tw = ctx.measureText(gateText).width + 14;
       ctx.fillStyle = isFenced ? p.accent : p.pass;
@@ -633,19 +645,19 @@
   var ccRaf = null;
 
   function renderCutoverProgress(pct) {
-    var pauseTarget = TM.cutover.pauseMs || 415;
+    var pauseTarget = TM.cutover.pauseMs;
     if (ccPlayhead) ccPlayhead.style.left = pct + "%";
     if (ccScrub) ccScrub.value = String(Math.round(pct));
 
-    if (pct < 38) {
+    if (pct < 36) {
       if (cc) cc.setAttribute("data-state", "syncing");
       if (ccMs) ccMs.textContent = "0";
       if (ccState) ccState.textContent = "TAILING WAL ON SOURCE · READY FOR FENCE";
       if (laneMovedStatus) laneMovedStatus.textContent = "WRITING ON SOURCE · WAL STREAMING";
       if (ccScrubPhase) ccScrubPhase.textContent = "Pre-cutover sync";
-    } else if (pct < 52) {
-      var frac = (pct - 38) / 14;
-      var ms = Math.round(frac * pauseTarget);
+    } else if (pct < 56) {
+      var frac = (pct - 36) / 20;
+      var ms = formatPause(frac * pauseTarget);
       if (cc) cc.setAttribute("data-state", "fenced");
       if (ccMs) ccMs.textContent = String(ms);
       if (ccState) ccState.textContent = "ADVISORY LOCK HELD (TENANT_X ONLY) · DRAINING FINAL WAL";
@@ -653,10 +665,10 @@
       if (ccScrubPhase) ccScrubPhase.textContent = "t+" + ms + " ms · Fenced";
     } else {
       if (cc) cc.setAttribute("data-state", "released");
-      if (ccMs) ccMs.textContent = String(pauseTarget);
+      if (ccMs) ccMs.textContent = formatPause(pauseTarget);
       if (ccState) ccState.textContent = "LOCK RELEASED · ROUTING ON TARGET · " + TM.verify.failedQueriesLabel.toUpperCase();
       if (laneMovedStatus) laneMovedStatus.textContent = "TARGET ACTIVE · " + TM.verify.failedQueriesLabel.toUpperCase();
-      if (ccScrubPhase) ccScrubPhase.textContent = "t+" + pauseTarget + " ms · Released";
+      if (ccScrubPhase) ccScrubPhase.textContent = "t+" + formatPause(pauseTarget) + " ms · Released";
     }
   }
 
@@ -747,7 +759,7 @@
         hashSrc.textContent = FINAL_HASH;
         hashDst.textContent = FINAL_HASH;
         if (vcStamp) vcStamp.classList.remove("is-scanning");
-        if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH MATCH";
+        if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
       }
     }, 38);
   }

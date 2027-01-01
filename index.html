@@ -135,14 +135,14 @@
             <div class="canvas-overlay-static" aria-hidden="true">
               <div class="db-node db-src">
                 <span class="db-tag">SOURCE · SHARED</span>
-                <strong>3.46M rows</strong>
+                <strong>Multi-tenant</strong>
                 <span class="db-sub">tenant_x (1.16M) + others</span>
               </div>
-              <div class="db-arrow">→ 5,600 ops/s · 415 ms fence →</div>
+              <div class="db-arrow">→ <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span> · <span data-tm="cutover.pauseLabel">68.26 ms</span> fence →</div>
               <div class="db-node db-dst">
                 <span class="db-tag">TARGET · DEDICATED</span>
                 <strong>1.16M rows</strong>
-                <span class="db-sub">0 failed queries · 0 hash mismatches</span>
+                <span class="db-sub">0 failed queries · full hash passed</span>
               </div>
             </div>
             <div class="packet-tip" id="packet-tip" hidden>
@@ -160,7 +160,7 @@
             <div class="stage-telemetry" id="stage-telemetry">
               <span><b data-tm="scale.opsPerSecLabel">5,600 ops/s</b></span>
               <span class="sep" aria-hidden="true">·</span>
-              <span>pause <b id="stage-pause-live" data-tm="cutover.pauseLabel">415 ms</b></span>
+              <span>pause <b id="stage-pause-live" data-tm="cutover.pauseLabel">68.26 ms</b></span>
               <span class="sep" aria-hidden="true">·</span>
               <span><b data-tm="cutover.failedQueriesLabel">0</b> failed queries</span>
             </div>
@@ -173,22 +173,23 @@
       <dl class="proof-strip" aria-label="Measured migration results">
         <div class="proof-item">
           <dt>Moved tenant write pause</dt>
-          <dd><strong data-tm="cutover.pauseLabel">415 ms</strong> <span>vs <span data-tm="cutover.lokadbSwitchLabel">1,336 ms</span> LokaDB</span></dd>
+          <dd><strong data-tm="cutover.pauseLabel">68.26 ms</strong><small class="range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> range across 3 runs</small><span>vs <span data-tm="cutover.lokadbSwitchLabel">1,336 ms</span> LokaDB<sup class="fn">¹</sup></span></dd>
         </div>
         <div class="proof-item">
-          <dt>Other tenants p99 post-release</dt>
-          <dd><strong data-tm="cutover.otherP99Label">3.02 ms</strong> <span>vs <span data-tm="cutover.lokadbOtherP99Label">14.8 ms</span> LokaDB</span></dd>
+          <dt>Other tenants p99 (post-release)</dt>
+          <dd><strong data-tm="cutover.otherP99Label">2.95 ms</strong><small class="range"><span data-tm="cutover.otherP99RangeLabel">[2.29–3.71]</span> range across 3 runs</small><span>vs <span data-tm="cutover.lokadbOtherP99Label">14.8 ms</span> LokaDB<sup class="fn">¹</sup></span></dd>
         </div>
         <div class="proof-item">
           <dt>Failed queries (moved tenant)</dt>
-          <dd><strong data-tm="cutover.failedQueriesLabel">0</strong> <span>vs <span data-tm="cutover.lokadbFailedQueriesLabel">3,938</span> LokaDB</span></dd>
+          <dd><strong data-tm="cutover.failedQueriesLabel">0</strong><span>vs <span data-tm="cutover.lokadbFailedQueriesLabel">3,938</span> LokaDB<sup class="fn">¹</sup></span></dd>
         </div>
         <div class="proof-item">
-          <dt>Verification at scale</dt>
-          <dd><strong data-tm="verify.hashMatchLabel">Full hash match</strong> <span><span data-tm="verify.orphanRowsLabel">0 orphan rows</span> · <span data-tm="scale.totalRowsLabel">3.46M</span> DB</span></dd>
+          <dt>Verification after release</dt>
+          <dd><strong data-tm="verify.hashMatchLabel">Full hash passed</strong><span><span data-tm="verify.orphanRowsLabel">0 orphans</span> · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant</span></dd>
         </div>
       </dl>
-    </section>
+      <p class="bench-note">¹ LokaDB, same workload (measured before the D9(b) change; not re-run).</p>
+      </section>
 
     <!-- CHAPTER 01 · SNAPSHOT & LOGICAL BACKFILL (TENANTMOVE) -->
     <section class="sec wrap" id="sync" data-chapter="sync" aria-labelledby="sync-h">
@@ -204,14 +205,9 @@
       <div class="sync-layout">
         <div class="sync-metrics">
           <div class="m-block">
-            <span class="m-k">Shared DB at scale</span>
-            <span class="m-v" data-tm="scale.totalRowsLabel">3.46M</span>
-            <span class="m-d">rows · 793.5 MB (3.1× <code>shared_buffers</code>)</span>
-          </div>
-          <div class="m-block">
             <span class="m-k">Moved tenant (tenant_x)</span>
             <span class="m-v" data-tm="scale.movedRowsLabel">1.16M</span>
-            <span class="m-d">rows copied at <span data-tm="scale.syncRateLabel">587k rows/s</span> initial sync</span>
+            <span class="m-d">rows moved to a dedicated database</span>
           </div>
           <div class="m-block">
             <span class="m-k">Live workload during move</span>
@@ -219,9 +215,14 @@
             <span class="m-d">read+write load · medians of 3 runs</span>
           </div>
           <div class="m-block">
-            <span class="m-k">Peak WAL replication lag</span>
-            <span class="m-v" data-tm="scale.peakLagLabel">102.6 KB</span>
-            <span class="m-d">logical slot tailing with bounded WAL keep size</span>
+            <span class="m-k">Total move time</span>
+            <span class="m-v m-v-long" data-tm="scale.totalMoveLabel">16,368.2 ms</span>
+            <span class="m-d"><span data-tm="scale.totalMoveRangeLabel">[16,036.1–16,428.3]</span> range across 3 runs</span>
+          </div>
+          <div class="m-block">
+            <span class="m-k">Post-release full hash</span>
+            <span class="m-v m-v-long" data-tm="verify.hashTimeLabel">13,929.7 ms</span>
+            <span class="m-d">passed, 0 orphans · median of 3 runs</span>
           </div>
         </div>
 
@@ -251,8 +252,8 @@
     <section class="sec wrap" id="cutover" data-chapter="cutover" aria-labelledby="cutover-h">
       <div class="sec-h">
         <p class="sec-n"><span>Chapter 02</span> / The Cutover Moment</p>
-        <h2 id="cutover-h">One tenant fenced for <em data-tm="cutover.pauseLabel">415 ms</em>. Other tenants kept writing.</h2>
-        <p class="sec-note">An in-database per-tenant advisory-lock fence pauses writes for the moving tenant only, drains the final WAL tail, flips <code>tenant_directory</code>, and releases—capped by a hard fail-closed hold timeout.</p>
+        <h2 id="cutover-h">One tenant fenced for <em data-tm="cutover.pauseLabel">68.26 ms</em>. Other tenants kept writing.</h2>
+        <p class="sec-note">An in-database per-tenant advisory-lock fence pauses writes for the moving tenant only. During this hold, <code>tenantmove</code> drains the final WAL, syncs sequences, pins the target snapshot, and flips routing, then releases the lock. There is no row-count check inside the pause, and a configurable hold timeout caps how long it lasts.</p>
       </div>
 
       <!-- Interactive Cutover Simulator -->
@@ -261,8 +262,9 @@
           <div class="cc-clock-wrap">
             <span class="cc-label">WRITE-PAUSE TIMER (TENANT_X ONLY)</span>
             <div class="cc-clock" id="cc-clock" aria-live="polite">
-              <span class="cc-ms" id="cc-ms">415</span><span class="cc-unit">ms</span>
+              <span class="cc-ms" id="cc-ms" data-tm="cutover.pauseValueLabel">68.26</span><span class="cc-unit">ms</span>
             </div>
+            <span class="range cc-range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> range across 3 runs · median shown</span>
             <span class="cc-state" id="cc-state">LOCK RELEASED · ROUTING ON TARGET · 0 FAILED QUERIES</span>
           </div>
           <div class="cc-actions">
@@ -280,9 +282,9 @@
               <span class="lane-status" id="lane-moved-status">TARGET ACTIVE · 0 FAILED QUERIES</span>
             </div>
             <div class="cc-track">
-              <div class="cc-seg cc-seg-src" style="width: 38%"><span>SRC writes</span></div>
-              <div class="cc-seg cc-seg-fence" id="cc-fence-bar" style="width: 14%"><span><span class="fence-prefix">FENCE </span><b data-tm="cutover.pauseLabel">415 ms</b></span></div>
-              <div class="cc-seg cc-seg-dst" style="width: 48%"><span>DST writes resumed</span></div>
+              <div class="cc-seg cc-seg-src" style="width: 36%"><span>SRC writes</span></div>
+              <div class="cc-seg cc-seg-fence" id="cc-fence-bar" style="width: 20%"><span><b data-tm="cutover.pauseLabel">68.26 ms</b></span></div>
+              <div class="cc-seg cc-seg-dst" style="width: 44%"><span class="dst-full">DST writes resumed</span><span class="dst-short">DST resumed</span></div>
               <div class="cc-playhead" id="cc-playhead" aria-hidden="true"></div>
             </div>
           </div>
@@ -293,7 +295,7 @@
               <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON SRC</span>
             </div>
             <div class="cc-track cc-track-ok">
-              <div class="cc-seg cc-seg-steady" style="width: 100%"><span>kept writing · <span data-tm="cutover.otherFailedQueriesLabel">0</span> failed queries · post-release p99 <span data-tm="cutover.otherP99Label">3.02 ms</span></span></div>
+              <div class="cc-seg cc-seg-steady" style="width: 100%"><span>kept writing · <span data-tm="cutover.otherFailedQueriesLabel">0</span> failed queries · 0.5 s post-release p99 <span data-tm="cutover.otherP99Label">2.95 ms</span></span></div>
             </div>
           </div>
         </div>
@@ -301,7 +303,7 @@
         <div class="cc-scrub-row">
           <label class="cc-scrub-label" for="cc-scrub">Scrub cutover timeline</label>
           <input type="range" id="cc-scrub" class="cc-scrub" min="0" max="100" value="100" aria-label="Scrub cutover timeline from 0 to 100 percent">
-          <span class="cc-scrub-phase" id="cc-scrub-phase">t+415 ms · Released</span>
+          <span class="cc-scrub-phase" id="cc-scrub-phase">t+68.26 ms · Released</span>
         </div>
       </div>
 
@@ -310,20 +312,20 @@
         <div class="bench-card">
           <div class="bench-h">
             <h3>Moved tenant write pause</h3>
-            <span>Lower is better · medians of 3 runs</span>
+            <span>Lower is better · logarithmic scale · medians of 3 runs</span>
           </div>
           <div class="bars">
             <div class="bar-row is-win">
-              <div class="bar-meta"><span><b>tenantmove</b> (moved tenant only)</span><b data-tm="cutover.pauseLabel">415 ms</b></div>
-              <div class="bar-track"><div class="bar-fill bar-accent" data-bar-pct="2.53" style="--pct: 2.53%"></div></div>
+              <div class="bar-meta"><span><b>tenantmove</b> (moved tenant only)</span><b data-tm="cutover.pauseLabel">68.26 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-accent" data-bar-pct="43.69" style="--pct: 43.69%"></div></div>
             </div>
             <div class="bar-row">
-              <div class="bar-meta"><span>LokaDB (all-tenant switch)</span><b data-tm="cutover.lokadbSwitchLabel">1,336 ms</b></div>
-              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="8.15" style="--pct: 8.15%"></div></div>
+              <div class="bar-meta"><span>LokaDB<sup class="fn">¹</sup> (all-tenant switch)</span><b data-tm="cutover.lokadbSwitchLabel">1,336 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="74.47" style="--pct: 74.47%"></div></div>
             </div>
             <div class="bar-row">
-              <div class="bar-meta"><span>Offline move</span><b data-tm="cutover.offlineLabel">16.4 s</b></div>
-              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="100" style="--pct: 100%"></div></div>
+              <div class="bar-meta"><span>Offline move</span><b data-tm="cutover.offlineLabel">15,768.0 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="100.00" style="--pct: 100.00%"></div></div>
             </div>
           </div>
         </div>
@@ -331,34 +333,60 @@
         <div class="bench-card">
           <div class="bench-h">
             <h3>Collateral impact on live traffic</h3>
-            <span>PG 17.12 · 3.46M rows · 5,600 ops/s</span>
+            <span>PG 17.12 · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant · <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span></span>
           </div>
           <dl class="delta-list">
             <div class="delta-row">
-              <dt>Other tenants p99 right after release</dt>
+              <dt>Other tenants write p99, 0.5 s after release</dt>
               <dd>
-                <span class="delta-win"><b data-tm="cutover.otherP99Label">3.02 ms</b> tenantmove</span>
-                <span class="delta-vs">vs <b data-tm="cutover.lokadbOtherP99Label">14.8 ms</b> LokaDB</span>
+                <span class="delta-win"><b data-tm="cutover.otherP99Label">2.95 ms</b> tenantmove</span>
+                <span class="delta-vs">vs <b data-tm="cutover.lokadbOtherP99Label">14.8 ms</b> LokaDB<sup class="fn">¹</sup></span>
               </dd>
             </div>
             <div class="delta-row">
               <dt>Failed queries (moved tenant, across 3 runs)</dt>
               <dd>
                 <span class="delta-win"><b data-tm="cutover.failedQueriesLabel">0</b> tenantmove</span>
-                <span class="delta-vs">vs <b data-tm="cutover.lokadbFailedQueriesLabel">3,938</b> LokaDB</span>
+                <span class="delta-vs">vs <b data-tm="cutover.lokadbFailedQueriesLabel">3,938</b> LokaDB<sup class="fn">¹</sup></span>
               </dd>
             </div>
             <div class="delta-row">
               <dt>Data integrity after cutover</dt>
               <dd>
-                <span class="delta-win"><b data-tm="verify.hashMatchLabel">Full hash match</b></span>
-                <span class="delta-vs"><b data-tm="verify.orphanRowsLabel">0 orphan rows</b></span>
+                <span class="delta-win"><b data-tm="verify.hashMatchLabel">Full hash passed</b></span>
+                <span class="delta-vs"><b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
               </dd>
             </div>
           </dl>
         </div>
       </div>
-    </section>
+    <p class="bench-note bench-note-cutover">¹ LokaDB, same workload (measured before the D9(b) change; not re-run). The offline baseline above was measured in the post-change run.</p>
+
+      <!-- Larger tenant comparison -->
+      <aside class="size-callout" id="size-callout" aria-labelledby="size-callout-h">
+        <div class="size-intro">
+          <h3 id="size-callout-h">Write pause by tenant size</h3>
+          <p>The moved tenant's writes paused for <span data-tm="cutover.pauseLabel">68.26 ms</span> with <span data-tm="scale.movedRowsLabel">1.16M</span> rows and <span data-tm="larger.pauseLabel">78.17 ms</span> with <span data-tm="larger.rowsLabel">3,016,000</span> rows. Medians of 3 runs at <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span>; no row-count check runs inside the pause.</p>
+        </div>
+        <table class="size-table">
+          <thead><tr><th scope="col">Moved tenant</th><th scope="col">Write pause</th><th scope="col">Other tenants p99, 0.5 s after release</th><th scope="col">Failed queries &amp; verification</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span data-tm="scale.movedRowsLabel">1.16M</span> rows</th>
+              <td data-label="Write pause"><strong><span data-tm="cutover.pauseLabel">68.26 ms</span></strong><small class="range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span></small></td>
+              <td data-label="Other tenants p99"><span data-tm="cutover.otherP99Label">2.95 ms</span></td>
+              <td data-label="Checks"><span data-tm="verify.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-tm="larger.rowsLabel">3,016,000</span> rows<small class="range"><span data-tm="larger.dbSizeLabel">2,050.8 MB</span> database</small></th>
+              <td data-label="Write pause"><strong><span data-tm="larger.pauseLabel">78.17 ms</span></strong><small class="range"><span data-tm="larger.pauseRangeLabel">[54.85–94.36]</span></small></td>
+              <td data-label="Other tenants p99"><span data-tm="larger.otherP99Label">6.44 ms</span></td>
+              <td data-label="Checks"><span data-tm="larger.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
+            </tr>
+          </tbody>
+        </table>
+      </aside>
+      </section>
 
     <!-- CHAPTER 03 · VERIFICATION & TABLEDIFF -->
     <section class="sec wrap" id="verify" data-chapter="verify" aria-labelledby="verify-h">
@@ -377,7 +405,7 @@
           </div>
           <div class="vc-stamp" id="vc-stamp">
             <span class="vc-stamp-dot" aria-hidden="true"></span>
-            <span id="vc-stamp-text">VERIFIED · FULL HASH MATCH</span>
+            <span id="vc-stamp-text">VERIFIED · FULL HASH PASSED</span>
           </div>
         </div>
 
@@ -393,8 +421,8 @@
         </div>
 
         <div class="vc-checks">
-          <span><b>0</b> mismatched rows</span>
-          <span><b data-tm="verify.orphanRowsLabel">0 orphan rows</b></span>
+          <span><span data-tm="verify.hashMatchLabel">Full hash passed</span></span>
+          <span><b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
           <span><b data-tm="verify.failedQueriesLabel">0 failed queries</b></span>
           <button type="button" class="btn-inline" id="replay-verify">Re-run hash check ↻</button>
         </div>
@@ -511,9 +539,9 @@
           <button data-v="6.3 ns" data-d="Coalesce · circuit breaker check" class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-scroll="coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce</span></button>
           <button data-v="57 ns" data-d="HTTP Rate Limiter · Token Bucket" class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-scroll="limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
           <button data-v="0.6 ms" data-d="Coalesce · exact cache hit" class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-scroll="coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Cache hit</span></button>
-          <button data-v="3.02 ms" data-d="tenantmove · other tenants p99 post-release" class="pt" role="listitem" type="button" style="--x:58.9%; --lane:2" data-scroll="cutover"><i></i><span class="pt-l"><b>3.02 ms</b> Other p99</span></button>
+          <button data-v="2.95 ms" data-d="tenantmove · other tenants p99 post-release" class="pt" data-tm-scale="cutover.otherP99Ms" role="listitem" type="button" style="--x:58.8%; --lane:2" data-scroll="cutover"><i></i><span class="pt-l"><b>2.95 ms</b> Other p99</span></button>
           <button data-v="6.3 ms" data-d="whence · pre-edit context" class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-scroll="whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence</span></button>
-          <button data-v="415 ms" data-d="tenantmove · moved tenant write pause" class="pt" role="listitem" type="button" style="--x:78.3%; --lane:0" data-scroll="cutover"><i></i><span class="pt-l"><b>415 ms</b> Cutover</span></button>
+          <button data-v="68.26 ms" data-d="tenantmove · moved tenant write pause" class="pt" data-tm-scale="cutover.pauseMs" role="listitem" type="button" style="--x:71.2%; --lane:0" data-scroll="cutover"><i></i><span class="pt-l"><b>68.26 ms</b> Cutover</span></button>
           <button data-v="~2.5 s" data-d="Sama · Proposal AI generation (from 29 s)" class="pt" role="listitem" type="button" style="--x:85.4%; --lane:1" data-scroll="proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
           <div class="needle" aria-hidden="true"><span class="needle-tag">—</span><i class="needle-line"></i></div>
         </div>
@@ -522,9 +550,9 @@
           <li><a href="#coalesce" data-scroll="coalesce"><b>6.3 ns</b><span>Coalesce circuit breaker check</span></a></li>
           <li><a href="#limiter" data-scroll="limiter"><b>57 ns</b><span>HTTP Rate Limiter · Token Bucket</span></a></li>
           <li><a href="#coalesce" data-scroll="coalesce"><b>0.6 ms</b><span>Coalesce cache hit (from 380 ms)</span></a></li>
-          <li><a href="#cutover" data-scroll="cutover"><b>3.02 ms</b><span>tenantmove · other tenants p99 post-release</span></a></li>
+          <li><a href="#cutover" data-scroll="cutover"><b data-tm="cutover.otherP99Label">2.95 ms</b><span>tenantmove · other tenants p99 post-release</span></a></li>
           <li><a href="#whence" data-scroll="whence"><b>6.3 ms</b><span>whence pre-edit check</span></a></li>
-          <li><a href="#cutover" data-scroll="cutover"><b>415 ms</b><span>tenantmove · moved tenant write pause</span></a></li>
+          <li><a href="#cutover" data-scroll="cutover"><b data-tm="cutover.pauseLabel">68.26 ms</b><span>tenantmove · moved tenant write pause</span></a></li>
           <li><a href="#proposal" data-scroll="proposal"><b>~2.5&nbsp;s</b><span>Sama Proposal AI generation (from 29&nbsp;s)</span></a></li>
         </ol>
       </figure>

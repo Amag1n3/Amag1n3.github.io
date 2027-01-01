@@ -1,39 +1,37 @@
 /* Single source of truth for tenantmove benchmark numbers.
- * Swap values here when final D9(b) benchmark numbers land;
- * both DOM bindings ([data-tm]) and canvas/cutover animations read from window.TENANTMOVE_DATA.
+ * Source: tenantmove README.md at 1692288, post-D9(b) sections.
+ * LokaDB was not re-run; its values are pre-change measurements.
  */
 window.TENANTMOVE_DATA = {
   meta: {
     engine: "PostgreSQL 17.12",
     runs: 3,
     stat: "medians of 3 runs",
-    dbSizeMB: 793.5,
-    sharedBuffersMultiple: "3.1×",
     tablesCount: 10,
     statusNote: "Local Go build · plain PostgreSQL 15+ (tested on 17.12) · no proxy"
   },
   scale: {
-    totalRows: 3460000,
-    totalRowsLabel: "3.46M",
     movedRows: 1160000,
     movedRowsLabel: "1.16M",
     opsPerSec: 5600,
     opsPerSecLabel: "5,600 ops/s",
-    syncRateLabel: "587k rows/s",
-    initialSyncMs: 1974.6,
-    peakLagLabel: "102.6 KB"
+    totalMoveLabel: "16,368.2 ms",
+    totalMoveRangeLabel: "[16,036.1–16,428.3]"
   },
   cutover: {
-    pauseMs: 415,
-    pauseLabel: "415 ms",
-    lokadbSwitchMs: 1336,
+    pauseMs: 68.26,
+    pauseValueLabel: "68.26",
+    pauseLabel: "68.26 ms",
+    pauseRangeLabel: "[9.66–196.31]",
+    lokadbSwitchMs: 1336.24,
     lokadbSwitchLabel: "1,336 ms",
-    offlineMs: 16400,
-    offlineLabel: "16.4 s",
-    offlineFactorLabel: "39.6× slower",
-    otherP99Ms: 3.02,
-    otherP99Label: "3.02 ms",
-    lokadbOtherP99Ms: 14.8,
+    offlineMs: 15768.0,
+    offlineLabel: "15,768.0 ms",
+    offlineRangeLabel: "[15,486.0–15,994.1]",
+    otherP99Ms: 2.95,
+    otherP99Label: "2.95 ms",
+    otherP99RangeLabel: "[2.29–3.71]",
+    lokadbOtherP99Ms: 14.83,
     lokadbOtherP99Label: "14.8 ms",
     failedQueries: 0,
     failedQueriesLabel: "0",
@@ -42,12 +40,23 @@ window.TENANTMOVE_DATA = {
     lokadbFailedQueriesLabel: "3,938"
   },
   verify: {
-    hashMatchLabel: "Full hash match",
+    hashMatchLabel: "Full hash passed",
+    hashTimeLabel: "13,929.7 ms",
     orphanRows: 0,
-    orphanRowsLabel: "0 orphan rows",
+    orphanRowsLabel: "0 orphans",
     failedQueriesLabel: "0 failed queries",
     hashSpec: "128-bit XOR+SUM multiset hash",
     snapshotIsolation: "REPEATABLE READ"
+  },
+  larger: {
+    rowsLabel: "3,016,000",
+    dbSizeLabel: "2,050.8 MB",
+    pauseMs: 78.17,
+    pauseLabel: "78.17 ms",
+    pauseRangeLabel: "[54.85–94.36]",
+    otherP99Label: "6.44 ms",
+    failedQueriesLabel: "0 failed queries",
+    verifyLabel: "post-release full hash passed, 0 orphans"
   },
   tables: [
     { name: "organizations", key: "org_id", phase: "root" },
