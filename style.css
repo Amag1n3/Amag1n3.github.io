@@ -1962,3 +1962,8 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
 @media (min-width: 1041px) {
   .stage-controls { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
+
+@media (max-width: 560px) {
+  .stage-telemetry { flex-wrap: wrap; row-gap: 4px; width: 100%; }
+  .stage-telemetry > span:not(.sep) { white-space: nowrap; }
+}

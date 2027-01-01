@@ -45,7 +45,7 @@ window.TENANTMOVE_DATA = {
     orphanRows: 0,
     orphanRowsLabel: "0 orphans",
     failedQueriesLabel: "0 failed queries",
-    hashSpec: "128-bit XOR+SUM multiset hash",
+    hashSpec: "128-bit checksums",
     snapshotIsolation: "REPEATABLE READ"
   },
   larger: {

@@ -108,10 +108,10 @@
   var phaseLabels = {
     hero: "STREAMING",
     sync: "SYNCING " + TM.scale.movedRowsLabel,
-    cutover: "FENCED " + TM.cutover.pauseLabel,
+    cutover: "PAUSED " + TM.cutover.pauseLabel,
     verify: "HASH MATCH",
     systems: "GO SYSTEMS",
-    sama: "SAMA PROD",
+    sama: "SAMA EXPERIENCE",
     issues: "ERRATA",
     contact: "READY"
   };
@@ -179,7 +179,7 @@
     sim.phase = nextPhase;
     if (nextPhase === "cutover") {
       sim.cutoverT = 0;
-      if (stageStateEl) stageStateEl.textContent = "FENCING TENANT_X";
+      if (stageStateEl) stageStateEl.textContent = "WRITES PAUSED";
     } else if (nextPhase === "verify") {
       sim.verifyT = 0;
       if (stageStateEl) stageStateEl.textContent = "VERIFYING HASH";
@@ -322,20 +322,20 @@
       ctx.fillRect(x + 1, boxY + 1, boxW - 2, 26);
       ctx.fillStyle = p.ink;
       ctx.font = "600 10.5px 'JetBrains Mono', monospace";
-      ctx.fillText(title, x + 10, boxY + 17);
+      ctx.fillText(title, x + 10, boxY + 17, boxW - 14);
 
       ctx.fillStyle = p.muted;
       ctx.font = "400 10px 'JetBrains Mono', monospace";
-      ctx.fillText(sub, x + 10, boxY + 42);
+      ctx.fillText(sub, x + 10, boxY + 42, boxW - 14);
 
       ctx.fillStyle = p.ink;
       ctx.font = "600 13px 'JetBrains Mono', monospace";
-      ctx.fillText(rowsLabel, x + 10, boxY + 60);
+      ctx.fillText(rowsLabel, x + 10, boxY + 60, boxW - 14);
     }
 
     var isVerified = sim.phase === "verify" && (reduce || sim.verifyT >= 0.95);
-    drawChamber(srcX, "SOURCE · SHARED", "pg_src:55532", "Multi-tenant", false);
-    drawChamber(dstX, "TARGET · DEDICATED", "pg_dst:55533", TM.scale.movedRowsLabel + " rows", isVerified);
+    drawChamber(srcX, "SOURCE · SHARED", "PostgreSQL", "Multi-tenant", false);
+    drawChamber(dstX, "TARGET · DEDICATED", "PostgreSQL", TM.scale.movedRowsLabel + " rows", isVerified);
 
     // Source tenant blocks inside SOURCE chamber
     var laneTopY = boxY + 76;
@@ -348,10 +348,10 @@
     ctx.strokeRect(srcX + 10.5, laneTopY + 0.5, boxW - 21, laneH - 1);
     ctx.fillStyle = p.accent;
     ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText("tenant_x (moving)", srcX + 16, laneTopY + 18);
+    ctx.fillText("moving tenant", srcX + 16, laneTopY + 18, boxW - 28);
     ctx.fillStyle = p.ink;
     ctx.font = "400 10px 'JetBrains Mono', monospace";
-    ctx.fillText(TM.scale.movedRowsLabel + " · WAL logical", srcX + 16, laneTopY + 34);
+    ctx.fillText(TM.scale.movedRowsLabel + " rows", srcX + 16, laneTopY + 34, boxW - 28);
 
     // other tenants block (README: kept reading and writing)
     var otherY = laneTopY + laneH + 14;
@@ -362,7 +362,7 @@
     ctx.strokeRect(srcX + 10.5, otherY + 0.5, boxW - 21, otherH - 1);
     ctx.fillStyle = p.pass;
     ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText("other tenants", srcX + 16, otherY + 18);
+    ctx.fillText("other tenants", srcX + 16, otherY + 18, boxW - 28);
     ctx.fillStyle = p.muted;
     ctx.font = "400 9.5px 'JetBrains Mono', monospace";
     ctx.fillText("kept reading & writing", srcX + 16, otherY + 34, boxW - 28);
@@ -399,7 +399,7 @@
     }
     ctx.fillStyle = isVerified ? p.pass : p.accent;
     ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText(isVerified ? "VERIFIED · 0 DIFFS" : "tenant_x target", dstX + 16, laneTopY + 18);
+    ctx.fillText(isVerified ? "VERIFIED · MATCH" : "moved tenant", dstX + 16, laneTopY + 18, boxW - 28);
 
     // Draw 3 Bezier conduits between SOURCE and TARGET
     var startX = srcX + boxW;
@@ -438,7 +438,7 @@
       } else {
         ctx.fillText("LIVE LOAD · " + TM.scale.opsPerSecLabel, midX, boxY + 20, gapW);
         ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-        ctx.fillText("illustrative LSN", midX, boxY + 34, gapW);
+        ctx.fillText("sample log position", midX, boxY + 34, gapW);
       }
       ctx.restore();
     }
@@ -456,7 +456,7 @@
       ctx.setLineDash([]);
 
       // Pill label at top of fence
-      var gateText = isFenced ? "FENCE · " + formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs) + " ms" : "RELEASED · " + TM.cutover.pauseLabel;
+      var gateText = isFenced ? "PAUSE · " + formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs) + " ms" : "RELEASED · " + TM.cutover.pauseLabel;
       ctx.font = "600 10px 'JetBrains Mono', monospace";
       var tw = ctx.measureText(gateText).width + 14;
       ctx.fillStyle = isFenced ? p.accent : p.pass;
@@ -479,7 +479,7 @@
         ctx.fillRect(srcX + 1, scanY, boxW - 2, 2);
         ctx.fillRect(dstX + 1, scanY, boxW - 2, 2);
       } else {
-        var badge = "128-BIT XOR+SUM MATCH";
+        var badge = "CHECKSUMS MATCH";
         ctx.font = "600 10px 'JetBrains Mono', monospace";
         var bw = ctx.measureText(badge).width + 16;
         ctx.fillStyle = p.pass;
@@ -555,7 +555,7 @@
         packetTip.hidden = false;
         ptTable.textContent = closest.pkt.table;
         var lsnHex = (sim.lsn + closest.pkt.lsnOffset).toString(16).toUpperCase();
-        ptMeta.textContent = "simulated tenant_x row · illustrative LSN 0/" + lsnHex;
+        ptMeta.textContent = "simulated row from the moving tenant · sample log position";
       }
     } else if (packetTip) {
       packetTip.hidden = true;
@@ -652,15 +652,15 @@
     if (pct < 36) {
       if (cc) cc.setAttribute("data-state", "syncing");
       if (ccMs) ccMs.textContent = "0";
-      if (ccState) ccState.textContent = "TAILING WAL ON SOURCE · READY FOR FENCE";
-      if (laneMovedStatus) laneMovedStatus.textContent = "WRITING ON SOURCE · WAL STREAMING";
+      if (ccState) ccState.textContent = "COPYING CHANGES FROM SOURCE · READY TO PAUSE";
+      if (laneMovedStatus) laneMovedStatus.textContent = "WRITING ON SOURCE · CHANGES BEING COPIED";
       if (ccScrubPhase) ccScrubPhase.textContent = "Pre-cutover sync";
     } else if (pct < 56) {
       var frac = (pct - 36) / 20;
       var ms = formatPause(frac * pauseTarget);
       if (cc) cc.setAttribute("data-state", "fenced");
       if (ccMs) ccMs.textContent = String(ms);
-      if (ccState) ccState.textContent = "ADVISORY LOCK HELD (TENANT_X ONLY) · DRAINING FINAL WAL";
+      if (ccState) ccState.textContent = "MOVING TENANT'S WRITES PAUSED · COPYING FINAL CHANGES";
       if (laneMovedStatus) laneMovedStatus.textContent = "PAUSED (" + ms + " ms) · OTHERS KEPT WRITING";
       if (ccScrubPhase) ccScrubPhase.textContent = "t+" + ms + " ms · Fenced";
     } else {
@@ -736,7 +736,7 @@
     var step = 0;
     var total = FINAL_HASH.length;
     if (vcStamp) vcStamp.classList.add("is-scanning");
-    if (vcStampText) vcStampText.textContent = "COMPUTING 128-BIT XOR+SUM…";
+    if (vcStampText) vcStampText.textContent = "COMPUTING 128-BIT CHECKSUMS…";
 
     hashTimer = setInterval(function () {
       step += 2;
@@ -767,7 +767,7 @@
   if (replayVerifyBtn) {
     replayVerifyBtn.addEventListener("click", function () {
       runHashCheck();
-      announce("Re-running 128-bit XOR+SUM hash verification");
+      announce("Re-running 128-bit checksum verification");
     });
   }
   if (verifyCard && !reduce && "IntersectionObserver" in window) {

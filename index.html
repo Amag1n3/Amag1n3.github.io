@@ -122,7 +122,7 @@
           <div class="stage-head">
             <div class="stage-title-group">
               <span class="stage-kicker" id="stage-h">MIGRATION SIMULATION · TENANTMOVE</span>
-              <span class="stage-sub">pg_src:55532 → pg_dst:55533 · PG 17.12</span>
+              <span class="stage-sub">Source → target · PostgreSQL 17.12</span>
             </div>
             <div class="stage-stat">
               <span class="stage-stat-k">STATUS</span>
@@ -136,9 +136,9 @@
               <div class="db-node db-src">
                 <span class="db-tag">SOURCE · SHARED</span>
                 <strong>Multi-tenant</strong>
-                <span class="db-sub">tenant_x (1.16M) + others</span>
+                <span class="db-sub">tenant being moved (1.16M) + others</span>
               </div>
-              <div class="db-arrow">→ <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span> · <span data-tm="cutover.pauseLabel">68.26 ms</span> fence →</div>
+              <div class="db-arrow">→ <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span> · <span data-tm="cutover.pauseLabel">68.26 ms</span> pause →</div>
               <div class="db-node db-dst">
                 <span class="db-tag">TARGET · DEDICATED</span>
                 <strong>1.16M rows</strong>
@@ -147,7 +147,7 @@
             </div>
             <div class="packet-tip" id="packet-tip" hidden>
               <span class="pt-table" id="pt-table">ledger_entries</span>
-              <span class="pt-meta" id="pt-meta">simulated tenant_x row · illustrative LSN 0/80001A40</span>
+              <span class="pt-meta" id="pt-meta">simulated row from the moving tenant · sample log position</span>
             </div>
           </div>
 
@@ -165,7 +165,7 @@
               <span><b data-tm="cutover.failedQueriesLabel">0</b> failed queries</span>
             </div>
           </div>
-          <p class="stage-hint">Hover a simulated row packet to see its table and illustrative LSN, or switch phases above.</p>
+          <p class="stage-hint">Hover a simulated row packet to see its table and a sample log position, or switch phases above.</p>
         </aside>
       </div>
 
@@ -188,7 +188,7 @@
           <dd><strong data-tm="verify.hashMatchLabel">Full hash passed</strong><span><span data-tm="verify.orphanRowsLabel">0 orphans</span> · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant</span></dd>
         </div>
       </dl>
-      <p class="bench-note">¹ LokaDB, same workload (measured before the D9(b) change; not re-run).</p>
+      <p class="bench-note">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count.</p>
       </section>
 
     <!-- CHAPTER 01 · SNAPSHOT & LOGICAL BACKFILL (TENANTMOVE) -->
@@ -205,7 +205,7 @@
       <div class="sync-layout">
         <div class="sync-metrics">
           <div class="m-block">
-            <span class="m-k">Moved tenant (tenant_x)</span>
+            <span class="m-k">Moved tenant</span>
             <span class="m-v" data-tm="scale.movedRowsLabel">1.16M</span>
             <span class="m-d">rows moved to a dedicated database</span>
           </div>
@@ -228,7 +228,7 @@
 
         <div class="schema-panel" aria-labelledby="schema-h">
           <div class="schema-head">
-            <span id="schema-h">10 FK-linked SaaS/fintech tables · topological backfill</span>
+            <span id="schema-h">10 linked SaaS/fintech tables · copied parent tables first</span>
             <span class="schema-sub">PG 17.12 · logical replication</span>
           </div>
           <ol class="schema-rows" id="schema-rows">
@@ -243,7 +243,7 @@
             <li class="s-row is-done"><span class="s-n">09</span><span class="s-t">ledger_entries</span><span class="s-k">entry_id</span><span class="s-bar"><i></i></span></li>
             <li class="s-row is-done"><span class="s-n">10</span><span class="s-t">audit_events</span><span class="s-k">event_id · seq sync</span><span class="s-bar"><i></i></span></li>
           </ol>
-          <p class="schema-foot">Pre-flip checks verify matching indexes, target write permissions, and required extensions before routing can flip—failing closed if anything disagrees.</p>
+          <p class="schema-foot">Before switching, tenantmove checks that indexes match and that the target has the needed write permissions and extensions. If anything disagrees, it stops without switching.</p>
         </div>
       </div>
     </section>
@@ -252,15 +252,15 @@
     <section class="sec wrap" id="cutover" data-chapter="cutover" aria-labelledby="cutover-h">
       <div class="sec-h">
         <p class="sec-n"><span>Chapter 02</span> / The Cutover Moment</p>
-        <h2 id="cutover-h">One tenant fenced for <em data-tm="cutover.pauseLabel">68.26 ms</em>. Other tenants kept writing.</h2>
-        <p class="sec-note">An in-database per-tenant advisory-lock fence pauses writes for the moving tenant only. During this hold, <code>tenantmove</code> drains the final WAL, syncs sequences, pins the target snapshot, and flips routing, then releases the lock. There is no row-count check inside the pause, and a configurable hold timeout caps how long it lasts.</p>
+        <h2 id="cutover-h">One tenant's writes paused for <em data-tm="cutover.pauseLabel">68.26 ms</em>. Other tenants kept writing.</h2>
+        <p class="sec-note">A lock inside the database pauses writes for the moving tenant only. During this pause, <code>tenantmove</code> copies the last recorded changes, updates ID counters, takes a consistent snapshot of the target, and switches traffic to it, then releases the lock. Rows are not counted during the pause, and a configurable time limit caps how long it lasts.</p>
       </div>
 
       <!-- Interactive Cutover Simulator -->
       <div class="cutover-console" id="cutover-console">
         <div class="cc-top">
           <div class="cc-clock-wrap">
-            <span class="cc-label">WRITE-PAUSE TIMER (TENANT_X ONLY)</span>
+            <span class="cc-label">WRITE-PAUSE TIMER (MOVING TENANT ONLY)</span>
             <div class="cc-clock" id="cc-clock" aria-live="polite">
               <span class="cc-ms" id="cc-ms" data-tm="cutover.pauseValueLabel">68.26</span><span class="cc-unit">ms</span>
             </div>
@@ -278,13 +278,13 @@
         <div class="cc-lanes" aria-label="Traffic lanes during cutover">
           <div class="cc-lane" id="lane-moved">
             <div class="cc-lane-meta">
-              <span class="lane-name">tenant_x <span class="lane-role">(moving · 1.16M rows)</span></span>
+              <span class="lane-name">moved tenant <span class="lane-role">(1.16M rows)</span></span>
               <span class="lane-status" id="lane-moved-status">TARGET ACTIVE · 0 FAILED QUERIES</span>
             </div>
             <div class="cc-track">
-              <div class="cc-seg cc-seg-src" style="width: 36%"><span>SRC writes</span></div>
+              <div class="cc-seg cc-seg-src" style="width: 36%"><span>Original DB writes</span></div>
               <div class="cc-seg cc-seg-fence" id="cc-fence-bar" style="width: 20%"><span><b data-tm="cutover.pauseLabel">68.26 ms</b></span></div>
-              <div class="cc-seg cc-seg-dst" style="width: 44%"><span class="dst-full">DST writes resumed</span><span class="dst-short">DST resumed</span></div>
+              <div class="cc-seg cc-seg-dst" style="width: 44%"><span class="dst-full">New DB writes resumed</span><span class="dst-short">New DB</span></div>
               <div class="cc-playhead" id="cc-playhead" aria-hidden="true"></div>
             </div>
           </div>
@@ -292,7 +292,7 @@
           <div class="cc-lane" id="lane-others">
             <div class="cc-lane-meta">
               <span class="lane-name">other tenants <span class="lane-role">(48 conns · 5,600 ops/s shared load)</span></span>
-              <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON SRC</span>
+              <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON ORIGINAL DB</span>
             </div>
             <div class="cc-track cc-track-ok">
               <div class="cc-seg cc-seg-steady" style="width: 100%"><span>kept writing · <span data-tm="cutover.otherFailedQueriesLabel">0</span> failed queries · 0.5 s post-release p99 <span data-tm="cutover.otherP99Label">2.95 ms</span></span></div>
@@ -360,7 +360,7 @@
           </dl>
         </div>
       </div>
-    <p class="bench-note bench-note-cutover">¹ LokaDB, same workload (measured before the D9(b) change; not re-run). The offline baseline above was measured in the post-change run.</p>
+    <p class="bench-note bench-note-cutover">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count. The offline baseline above was measured in the same later benchmark run as tenantmove.</p>
 
       <!-- Larger tenant comparison -->
       <aside class="size-callout" id="size-callout" aria-labelledby="size-callout-h">
@@ -393,7 +393,7 @@
       <div class="sec-h">
         <p class="sec-n"><span>Chapter 03</span> / Verification &amp; Hash Match</p>
         <h2 id="verify-h">Before purging, compare counts and hashes.</h2>
-        <p class="sec-note">After lock release, <code>tenantmove</code> runs order-independent 128-bit XOR+SUM multiset verification and FK orphan checks against a pinned <code>REPEATABLE READ</code> snapshot. <code>tablediff</code> is a separate tool for finding rows that differ between two Postgres databases.</p>
+        <p class="sec-note">After the pause, <code>tenantmove</code> compares checksums of the rows in both databases and checks for rows whose related records are missing, using the consistent snapshot taken during the pause. <code>tablediff</code> is a separate tool for finding rows that differ between two Postgres databases.</p>
       </div>
 
       <!-- Hash Match Finale -->
@@ -401,7 +401,7 @@
         <div class="vc-top">
           <div>
             <span class="vc-k">POST-RELEASE SNAPSHOT VERIFICATION</span>
-            <p class="vc-sub">128-bit XOR+SUM multiset hash · 10 tables · displayed hash is illustrative · <span data-tm="scale.movedRowsLabel">1.16M</span> rows</p>
+            <p class="vc-sub">128-bit checksums · 10 tables · displayed hash is illustrative · <span data-tm="scale.movedRowsLabel">1.16M</span> rows</p>
           </div>
           <div class="vc-stamp" id="vc-stamp">
             <span class="vc-stamp-dot" aria-hidden="true"></span>
@@ -411,11 +411,11 @@
 
         <div class="hash-compare">
           <div class="hash-row">
-            <span class="hash-label">SRC SNAPSHOT</span>
+            <span class="hash-label">SOURCE SNAPSHOT</span>
             <code class="hash-val" id="hash-src">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
           </div>
           <div class="hash-row">
-            <span class="hash-label">DST SNAPSHOT</span>
+            <span class="hash-label">TARGET SNAPSHOT</span>
             <code class="hash-val" id="hash-dst">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
           </div>
         </div>

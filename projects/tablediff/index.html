@@ -134,7 +134,7 @@
           <p>Rows are compared by value, not by how they render, so no session setting (<code>TimeZone</code>, <code>DateStyle</code>, <code>extra_float_digits</code>) can change an answer.</p>
           <ul>
             <li><code>numeric</code> scale is ignored: <code>1.0</code> equals <code>1.00</code>.</li>
-            <li><code>-0</code> equals <code>0</code> and <code>NaN</code> equals <code>NaN</code>, as in Postgres. One float ulp is a difference.</li>
+            <li><code>-0</code> equals <code>0</code> and <code>NaN</code> equals <code>NaN</code>, as in Postgres. Even the smallest difference between two floating-point values counts.</li>
             <li><code>timestamptz</code> compares as an instant, to the microsecond. <code>NULL</code> and <code>''</code> are different.</li>
             <li>Text compares as exact bytes, so NFC and NFD spellings of the same word are a difference. Normalising would hide real drift.</li>
           </ul>

@@ -100,7 +100,7 @@
             <div class="wh-code" id="wh-code" aria-label="Sample Go code"></div>
             <div class="wh-side">
               <div class="rec">
-                <div class="rec-top"><span>● 2026-07-27 · code review, finding B5</span><span>[4f2a]</span></div>
+                <div class="rec-top"><span>● 2026-07-27 · code review comment</span><span>[4f2a]</span></div>
                 <p>Never write shared session keys from this flow — namespace all three.</p>
                 <p class="why">"userToken", "userId" and "role" are all read by the admin dashboard — same origin, same app.</p>
                 <div class="rec-anchor">anchor: <span id="wh-anchor">—</span></div>
@@ -128,7 +128,7 @@
           <h3>Anchoring</h3>
           <p>A record is bound to a file, a line range and a hash per significant line of the recorded span, so it survives reformatting, drift and most refactors. Code inserted above moves the record and costs it nothing. Position and content are reported separately: where a record points is shown as line numbers, how much survives as a percentage. When enough of it is gone, the record is surfaced as <strong>orphaned</strong> and claims no line number at all, rather than silently pointing at the wrong one.</p>
           <pre class="code" tabindex="0" role="region" aria-label="Code sample">$ whence src/auth/session.go:142
-  ● 2026-07-27 · code review, finding B5
+  ● 2026-07-27 · code review comment
     Never write shared session keys from this flow — namespace all three.
     src/auth/session.go:147-153 (recorded at 142-148) · <span class="ok">intact, moved</span>  [4f2a]</pre>
         </div>
