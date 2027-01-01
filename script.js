@@ -341,7 +341,7 @@
     ctx.font = "400 10px 'JetBrains Mono', monospace";
     ctx.fillText(TM.scale.movedRowsLabel + " · WAL logical", srcX + 16, laneTopY + 34);
 
-    // other tenants block (stays active continuously!)
+    // other tenants block (README: kept reading and writing)
     var otherY = laneTopY + laneH + 14;
     var otherH = boxH - (otherY - boxY) - 12;
     ctx.fillStyle = p.passSoft;
@@ -353,9 +353,9 @@
     ctx.fillText("other tenants", srcX + 16, otherY + 18);
     ctx.fillStyle = p.muted;
     ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-    ctx.fillText("p99 " + TM.cutover.otherP99Label + " · 0 err", srcX + 16, otherY + 34);
+    ctx.fillText("kept reading & writing", srcX + 16, otherY + 34, boxW - 28);
 
-    // Animated local write ticks inside "other tenants" (never pauses!)
+    // Illustrative local write ticks inside "other tenants"
     sim.otherPackets.forEach(function (op) {
       if (!reduce && dt > 0) op.t = (op.t + op.speed * dt) % 1;
       var ox = srcX + 18 + op.t * (boxW - 36);
@@ -417,9 +417,17 @@
       ctx.textAlign = "center";
       ctx.fillStyle = p.muted;
       ctx.font = "600 9.5px 'JetBrains Mono', monospace";
-      ctx.fillText("WAL STREAM · " + TM.scale.opsPerSecLabel, midX, boxY + 20);
-      ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-      ctx.fillText("lsn 0/" + sim.lsn.toString(16).toUpperCase(), midX, boxY + 34);
+      var gapW = Math.max(40, endX - startX - 12);
+      if (cw < 480) {
+        ctx.fillText("LIVE LOAD", midX, boxY + 13, gapW);
+        ctx.fillText(TM.scale.opsPerSecLabel, midX, boxY + 26, gapW);
+        ctx.font = "400 9.5px 'JetBrains Mono', monospace";
+        ctx.fillText("illustration", midX, boxY + 39, gapW);
+      } else {
+        ctx.fillText("LIVE LOAD · " + TM.scale.opsPerSecLabel, midX, boxY + 20, gapW);
+        ctx.font = "400 9.5px 'JetBrains Mono', monospace";
+        ctx.fillText("illustrative LSN", midX, boxY + 34, gapW);
+      }
       ctx.restore();
     }
 
@@ -535,7 +543,7 @@
         packetTip.hidden = false;
         ptTable.textContent = closest.pkt.table;
         var lsnHex = (sim.lsn + closest.pkt.lsnOffset).toString(16).toUpperCase();
-        ptMeta.textContent = "tenant_x · lsn 0/" + lsnHex + " · 0 B lost";
+        ptMeta.textContent = "simulated tenant_x row · illustrative LSN 0/" + lsnHex;
       }
     } else if (packetTip) {
       packetTip.hidden = true;
@@ -641,13 +649,13 @@
       if (cc) cc.setAttribute("data-state", "fenced");
       if (ccMs) ccMs.textContent = String(ms);
       if (ccState) ccState.textContent = "ADVISORY LOCK HELD (TENANT_X ONLY) · DRAINING FINAL WAL";
-      if (laneMovedStatus) laneMovedStatus.textContent = "PAUSED (" + ms + " ms) · OTHERS UNINTERRUPTED";
+      if (laneMovedStatus) laneMovedStatus.textContent = "PAUSED (" + ms + " ms) · OTHERS KEPT WRITING";
       if (ccScrubPhase) ccScrubPhase.textContent = "t+" + ms + " ms · Fenced";
     } else {
       if (cc) cc.setAttribute("data-state", "released");
       if (ccMs) ccMs.textContent = String(pauseTarget);
-      if (ccState) ccState.textContent = "LOCK RELEASED · ROUTING ON TARGET · 0 QUERIES DROPPED";
-      if (laneMovedStatus) laneMovedStatus.textContent = "TARGET ACTIVE · 0 ERRORS";
+      if (ccState) ccState.textContent = "LOCK RELEASED · ROUTING ON TARGET · " + TM.verify.failedQueriesLabel.toUpperCase();
+      if (laneMovedStatus) laneMovedStatus.textContent = "TARGET ACTIVE · " + TM.verify.failedQueriesLabel.toUpperCase();
       if (ccScrubPhase) ccScrubPhase.textContent = "t+" + pauseTarget + " ms · Released";
     }
   }

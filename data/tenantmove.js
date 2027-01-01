@@ -37,6 +37,7 @@ window.TENANTMOVE_DATA = {
     lokadbOtherP99Label: "14.8 ms",
     failedQueries: 0,
     failedQueriesLabel: "0",
+    otherFailedQueriesLabel: "0",
     lokadbFailedQueries: 3938,
     lokadbFailedQueriesLabel: "3,938"
   },
@@ -49,15 +50,15 @@ window.TENANTMOVE_DATA = {
     snapshotIsolation: "REPEATABLE READ"
   },
   tables: [
-    { name: "organizations", rows: "1", key: "org_id", phase: "root" },
-    { name: "users", rows: "42k", key: "user_id", phase: "fk-1" },
-    { name: "accounts", rows: "68k", key: "acct_id", phase: "fk-1" },
-    { name: "subscriptions", rows: "54k", key: "sub_id", phase: "fk-2" },
-    { name: "invoices", rows: "162k", key: "inv_id", phase: "fk-2" },
-    { name: "invoice_lines", rows: "310k", key: "line_id", phase: "fk-3" },
-    { name: "payments", rows: "148k", key: "pay_id", phase: "fk-3" },
-    { name: "refunds", rows: "19k", key: "ref_id", phase: "fk-3" },
-    { name: "ledger_entries", rows: "264k", key: "entry_id", phase: "fk-4" },
-    { name: "audit_events", rows: "93k", key: "bigserial", phase: "seq-sync" }
+    { name: "organizations", key: "org_id", phase: "root" },
+    { name: "users", key: "user_id", phase: "fk-1" },
+    { name: "accounts", key: "account_id", phase: "fk-1" },
+    { name: "subscriptions", key: "sub_id", phase: "fk-2" },
+    { name: "invoices", key: "invoice_id", phase: "fk-2" },
+    { name: "invoice_lines", key: "line_id", phase: "fk-3" },
+    { name: "payments", key: "payment_id", phase: "fk-3" },
+    { name: "refunds", key: "refund_id", phase: "fk-3" },
+    { name: "ledger_entries", key: "entry_id", phase: "fk-4" },
+    { name: "audit_events", key: "event_id (bigserial)", phase: "seq-sync" }
   ]
 };

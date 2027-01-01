@@ -1851,3 +1851,42 @@ html.js .s-row:not(.is-done) .s-bar i { transform: scaleX(0); }
 }
 .rnote a { color: var(--accent-ink); border-bottom: 1px solid var(--line-strong); }
 .rnote a:hover { border-bottom-color: var(--accent); }
+
+/* ---------- Literal claims layout & mobile hero actions ---------- */
+.s-row { grid-template-columns: 28px minmax(110px, 1.1fr) minmax(70px, 1fr) minmax(80px, 1.2fr); }
+.cc-track-ok { height: auto; min-height: 36px; }
+.cc-track-ok .cc-seg-steady { white-space: normal; text-align: center; padding: 6px 8px; line-height: 1.35; }
+.packet-tip { max-width: calc(100% - 24px); flex-wrap: wrap; gap: 4px 10px; }
+
+@media (max-width: 560px) {
+  .s-row { grid-template-columns: 24px minmax(90px, 1fr) 1fr; }
+  .hero .action-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+  .hero .action-row .btn {
+    flex: 1 0 auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+    line-height: 1;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero .action-row .btn-label { margin: 0; padding: 0; line-height: 1; }
+  .btn, .rbtn, .rbtn-primary { height: 44px; min-height: 44px; }
+}
+
+@media (max-width: 374px) {
+  .hero .action-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hero .action-row .btn { width: 100%; padding: 0 8px; font-size: 12px; gap: 6px; }
+  .hero .action-row #hero-cutover-btn { grid-column: 1 / -1; }
+}
