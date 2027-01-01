@@ -34,11 +34,15 @@
         var t = localStorage.getItem("theme");
         if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.classList.add("js");
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("js-motion");
+        }
       } catch (e) {}
     })();
   </script>
 </head>
-<body>
+<body class="home-v2">
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar" id="site-bar">
@@ -49,20 +53,15 @@
         <span class="mark-meta">Noida, IN · B.Tech ECE '27</span>
       </a>
 
-      <nav class="jump" aria-label="Migration chapters">
-        <a href="#sync" data-scroll="sync"><span class="n">01</span> Sync</a>
-        <a href="#cutover" data-scroll="cutover"><span class="n">02</span> Cutover</a>
-        <a href="#verify" data-scroll="verify"><span class="n">03</span> Verify</a>
-        <a href="#systems" data-scroll="systems"><span class="n">04</span> Go Systems</a>
-        <a href="#sama" data-scroll="sama"><span class="n">05</span> Sama</a>
-        <a href="#contact" data-scroll="contact"><span class="n">06</span> Contact</a>
+      <nav class="jump" aria-label="Site sections">
+        <a href="#story" data-scroll="story"><span class="n">01</span> Story</a>
+        <a href="#projects" data-scroll="projects"><span class="n">02</span> Projects</a>
+        <a href="#sama" data-scroll="sama"><span class="n">03</span> Sama</a>
+        <a href="#contact" data-scroll="contact"><span class="n">04</span> Contact</a>
+        <a class="nav-ext" href="/tenantmove/">tenantmove <span aria-hidden="true">→</span></a>
       </nav>
 
       <div class="bar-r">
-        <span class="phase-pill" id="phase-pill" data-phase="sync" aria-live="polite">
-          <span class="phase-led" aria-hidden="true"></span>
-          <span class="phase-text" id="phase-text">SYNCING</span>
-        </span>
         <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
           <span class="theme-ico" aria-hidden="true"></span>
           <span class="theme-label" data-when="light">Dark</span>
@@ -71,26 +70,26 @@
       </div>
     </div>
 
-    <nav class="jump jump-m" aria-label="Migration chapters">
-      <a href="#sync" data-scroll="sync"><span class="n">01</span> Sync</a>
-      <a href="#cutover" data-scroll="cutover"><span class="n">02</span> Cutover</a>
-      <a href="#verify" data-scroll="verify"><span class="n">03</span> Verify</a>
-      <a href="#systems" data-scroll="systems"><span class="n">04</span> Go</a>
-      <a href="#sama" data-scroll="sama"><span class="n">05</span> Sama</a>
-      <a href="#contact" data-scroll="contact"><span class="n">06</span> Contact</a>
+    <div class="rail" aria-hidden="true"><div class="rail-fill" id="rail-fill"></div></div>
+
+    <nav class="jump jump-m" aria-label="Site sections">
+      <a href="#story" data-scroll="story"><span class="n">01</span> Story</a>
+      <a href="#projects" data-scroll="projects"><span class="n">02</span> Projects</a>
+      <a href="#sama" data-scroll="sama"><span class="n">03</span> Sama</a>
+      <a href="#contact" data-scroll="contact"><span class="n">04</span> Contact</a>
+      <a class="nav-ext" href="/tenantmove/">tenantmove →</a>
     </nav>
-    <div class="rail-track" aria-hidden="true"><div class="rail-fill" id="rail-fill"></div></div>
   </header>
 
   <main id="main">
     <span id="top"></span>
 
-    <!-- CHAPTER 00 · HERO & LIVE MIGRATION STAGE -->
-    <section class="hero wrap" id="hero" data-chapter="hero" aria-labelledby="hero-title">
+    <!-- HERO & AUTO-CYCLING LIVE MIGRATION STAGE -->
+    <section class="hero hero-v2 wrap" id="hero" data-chapter="hero" aria-labelledby="hero-title">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Chapter 00 · Go / PostgreSQL / Systems</p>
-          <h1 id="hero-title">Moving live databases without <em>dropping a query</em>.</h1>
+          <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Go / PostgreSQL / Backend Systems</p>
+          <h1 id="hero-title" data-split-reveal>Moving live databases without <em>dropping a query</em>.</h1>
           <p class="lede">I'm Amogh Tyagi, a backend engineer finishing a B.Tech in Electronics and Communication at JIIT Noida (May 2027). I build mostly in Go, measure before I claim, and shipped production Node.js services at <a class="lede-link" href="https://www.sama.live/" target="_blank" rel="noopener">Sama</a>.</p>
           <p class="looking"><span class="sq" aria-hidden="true"></span>Looking for SDE-1 (Backend) internships or full-time roles.</p>
 
@@ -103,15 +102,15 @@
               <li><a href="mailto:amoghtyagi22092005@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
             </ul>
             <div class="action-row">
-              <button class="btn btn-primary" type="button" id="hero-cutover-btn">
+              <button class="btn btn-primary magnetic" type="button" id="hero-cutover-btn">
                 <span class="btn-label">Trigger cutover</span>
                 <span class="btn-arrow" aria-hidden="true">→</span>
               </button>
-              <a class="btn btn-outline" href="/resume">
+              <a class="btn btn-outline magnetic" href="/resume">
                 <span class="btn-label">Resume</span>
                 <span class="btn-arrow" aria-hidden="true">→</span>
               </a>
-              <button class="btn btn-ghost" type="button" id="copy-email" data-email="amoghtyagi22092005@gmail.com">
+              <button class="btn btn-ghost magnetic" type="button" id="copy-email" data-email="amoghtyagi22092005@gmail.com">
                 <span class="btn-label copy-t">Copy email</span>
               </button>
             </div>
@@ -121,22 +120,26 @@
         <aside class="stage-card" aria-labelledby="stage-h">
           <div class="stage-head">
             <div class="stage-title-group">
-              <span class="stage-kicker" id="stage-h">MIGRATION SIMULATION · TENANTMOVE</span>
-              <span class="stage-sub">Source → target · PostgreSQL 17.12</span>
+              <span class="stage-kicker" id="stage-h">LIVE SIMULATION · TENANTMOVE</span>
+              <span class="stage-sub" id="stage-sub">Source → target · PostgreSQL 17.12</span>
             </div>
             <div class="stage-stat">
-              <span class="stage-stat-k">STATUS</span>
-              <span class="stage-stat-v" id="stage-state">STREAMING</span>
+              <span class="stage-stat-k" id="stage-stat-k">STATUS</span>
+              <span class="stage-stat-v" id="stage-state">VERIFIED · 68.26 ms</span>
             </div>
           </div>
 
           <div class="canvas-shell" id="canvas-shell">
             <canvas id="migration-canvas" aria-label="Interactive live database migration visualization showing rows streaming from a shared PostgreSQL source database to a dedicated target database"></canvas>
+            <div class="canvas-hud" aria-hidden="true">
+              <span class="hud-chip" id="hud-mode">AUTO-CYCLE</span>
+              <span class="hud-timer" id="hud-timer">68.26 ms</span>
+            </div>
             <div class="canvas-overlay-static" aria-hidden="true">
               <div class="db-node db-src">
                 <span class="db-tag">SOURCE · SHARED</span>
                 <strong>Multi-tenant</strong>
-                <span class="db-sub">tenant being moved (1.16M) + others</span>
+                <span class="db-sub">1.16M moved + others</span>
               </div>
               <div class="db-arrow">→ <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span> · <span data-tm="cutover.pauseLabel">68.26 ms</span> pause →</div>
               <div class="db-node db-dst">
@@ -145,561 +148,397 @@
                 <span class="db-sub">0 failed queries · full hash passed</span>
               </div>
             </div>
-            <div class="packet-tip" id="packet-tip" hidden>
-              <span class="pt-table" id="pt-table">ledger_entries</span>
-              <span class="pt-meta" id="pt-meta">simulated row from the moving tenant · sample log position</span>
-            </div>
           </div>
 
-          <div class="stage-controls">
-            <div class="stage-phases" role="group" aria-label="Migration simulation phase">
-              <button type="button" class="stage-tab is-active" data-sim-phase="sync" aria-pressed="true">01 Sync</button>
-              <button type="button" class="stage-tab" data-sim-phase="cutover" aria-pressed="false">02 Cutover</button>
-              <button type="button" class="stage-tab" data-sim-phase="verify" aria-pressed="false">03 Verify</button>
+          <div class="stage-foot">
+            <div class="stage-tabs" role="tablist" aria-label="Migration stages">
+              <button class="stage-tab" type="button" role="tab" aria-selected="false" data-stage="sync">
+                <span>01 Sync</span><i class="tab-bar" aria-hidden="true"></i>
+              </button>
+              <button class="stage-tab" type="button" role="tab" aria-selected="false" data-stage="cutover">
+                <span>02 Cutover</span><i class="tab-bar" aria-hidden="true"></i>
+              </button>
+              <button class="stage-tab is-active" type="button" role="tab" aria-selected="true" data-stage="verify">
+                <span>03 Verify</span><i class="tab-bar" aria-hidden="true"></i>
+              </button>
             </div>
-            <div class="stage-telemetry" id="stage-telemetry">
-              <span><b data-tm="scale.opsPerSecLabel">5,600 ops/s</b></span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span>pause <b id="stage-pause-live" data-tm="cutover.pauseLabel">68.26 ms</b></span>
-              <span class="sep" aria-hidden="true">·</span>
-              <span><b data-tm="cutover.failedQueriesLabel">0</b> failed queries</span>
+            <div class="stage-telemetry" aria-live="polite" id="stage-telemetry">
+              <span class="tel-pill"><b>1.16M</b> rows</span>
+              <span class="tel-pill"><b>5,600</b> ops/s</span>
+              <span class="tel-pill is-ok"><b>0</b> failed</span>
             </div>
           </div>
-          <p class="stage-hint">Hover a simulated row packet to see its table and a sample log position, or switch phases above.</p>
         </aside>
       </div>
 
-      <!-- Measured migration proof strip -->
-      <dl class="proof-strip" aria-label="Measured migration results">
+      <!-- Compact Headline Proof Strip -->
+      <div class="proof-strip proof-strip-v2" aria-label="Headline tenantmove benchmark results">
         <div class="proof-item">
-          <dt>Moved tenant write pause</dt>
-          <dd><strong data-tm="cutover.pauseLabel">68.26 ms</strong><small class="range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> range across 3 runs</small><span>vs <span data-tm="cutover.lokadbSwitchLabel">1,336 ms</span> LokaDB<sup class="fn">¹</sup></span></dd>
-        </div>
-        <div class="proof-item">
-          <dt>Other tenants p99 (post-release)</dt>
-          <dd><strong data-tm="cutover.otherP99Label">2.95 ms</strong><small class="range"><span data-tm="cutover.otherP99RangeLabel">[2.29–3.71]</span> range across 3 runs</small><span>vs <span data-tm="cutover.lokadbOtherP99Label">14.8 ms</span> LokaDB<sup class="fn">¹</sup></span></dd>
+          <span class="proof-k">Moved tenant write pause</span>
+          <strong class="proof-v" data-count="68.26" data-suffix=" ms" data-decimals="2" data-tm="cutover.pauseLabel">68.26 ms</strong>
+          <span class="proof-d">vs 1,336 ms LokaDB<sup class="fn">¹</sup></span>
         </div>
         <div class="proof-item">
-          <dt>Failed queries (moved tenant)</dt>
-          <dd><strong data-tm="cutover.failedQueriesLabel">0</strong><span>vs <span data-tm="cutover.lokadbFailedQueriesLabel">3,938</span> LokaDB<sup class="fn">¹</sup></span></dd>
+          <span class="proof-k">Other tenants p99</span>
+          <strong class="proof-v" data-count="2.95" data-suffix=" ms" data-decimals="2" data-tm="cutover.otherP99Label">2.95 ms</strong>
+          <span class="proof-d">0.5 s post-release · 5,600 ops/s</span>
         </div>
         <div class="proof-item">
-          <dt>Verification after release</dt>
-          <dd><strong data-tm="verify.hashMatchLabel">Full hash passed</strong><span><span data-tm="verify.orphanRowsLabel">0 orphans</span> · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant</span></dd>
+          <span class="proof-k">Failed queries</span>
+          <strong class="proof-v" data-tm="cutover.failedQueriesLabel">0</strong>
+          <span class="proof-d">across 3 runs (vs 3,938 LokaDB<sup class="fn">¹</sup>)</span>
         </div>
-      </dl>
-      <p class="bench-note">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count.</p>
-      </section>
-
-    <!-- CHAPTER 01 · SNAPSHOT & LOGICAL BACKFILL (TENANTMOVE) -->
-    <section class="sec wrap" id="sync" data-chapter="sync" aria-labelledby="sync-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 01</span> / Snapshot &amp; Logical Backfill</p>
-        <div class="sec-title-row">
-          <h2 id="sync-h">tenantmove: streaming <em data-tm="scale.movedRowsLabel">1.16M</em> rows while other tenants kept reading and writing.</h2>
-          <span class="local-badge">Local Go build · PostgreSQL 17.12</span>
-        </div>
-        <p class="sec-note">Live single-tenant migration for plain PostgreSQL (15+, tested on 17.12) without a proxy or table partition conversion. Moves one tenant's rows out of a shared multi-tenant database into a dedicated database while other tenants keep reading and writing with zero failed queries.</p>
-      </div>
-
-      <div class="sync-layout">
-        <div class="sync-metrics">
-          <div class="m-block">
-            <span class="m-k">Moved tenant</span>
-            <span class="m-v" data-tm="scale.movedRowsLabel">1.16M</span>
-            <span class="m-d">rows moved to a dedicated database</span>
-          </div>
-          <div class="m-block">
-            <span class="m-k">Live workload during move</span>
-            <span class="m-v" data-tm="scale.opsPerSecLabel">5,600 ops/s</span>
-            <span class="m-d">read+write load · medians of 3 runs</span>
-          </div>
-          <div class="m-block">
-            <span class="m-k">Total move time</span>
-            <span class="m-v m-v-long" data-tm="scale.totalMoveLabel">16,368.2 ms</span>
-            <span class="m-d"><span data-tm="scale.totalMoveRangeLabel">[16,036.1–16,428.3]</span> range across 3 runs</span>
-          </div>
-          <div class="m-block">
-            <span class="m-k">Post-release full hash</span>
-            <span class="m-v m-v-long" data-tm="verify.hashTimeLabel">13,929.7 ms</span>
-            <span class="m-d">passed, 0 orphans · median of 3 runs</span>
-          </div>
-        </div>
-
-        <div class="schema-panel" aria-labelledby="schema-h">
-          <div class="schema-head">
-            <span id="schema-h">10 linked SaaS/fintech tables · copied parent tables first</span>
-            <span class="schema-sub">PG 17.12 · logical replication</span>
-          </div>
-          <ol class="schema-rows" id="schema-rows">
-            <li class="s-row is-done"><span class="s-n">01</span><span class="s-t">organizations</span><span class="s-k">org_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">02</span><span class="s-t">users</span><span class="s-k">user_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">03</span><span class="s-t">accounts</span><span class="s-k">account_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">04</span><span class="s-t">subscriptions</span><span class="s-k">sub_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">05</span><span class="s-t">invoices</span><span class="s-k">invoice_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">06</span><span class="s-t">invoice_lines</span><span class="s-k">line_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">07</span><span class="s-t">payments</span><span class="s-k">payment_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">08</span><span class="s-t">refunds</span><span class="s-k">refund_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">09</span><span class="s-t">ledger_entries</span><span class="s-k">entry_id</span><span class="s-bar"><i></i></span></li>
-            <li class="s-row is-done"><span class="s-n">10</span><span class="s-t">audit_events</span><span class="s-k">event_id · seq sync</span><span class="s-bar"><i></i></span></li>
-          </ol>
-          <p class="schema-foot">Before switching, tenantmove checks that indexes match and that the target has the needed write permissions and extensions. If anything disagrees, it stops without switching.</p>
+        <div class="proof-item">
+          <span class="proof-k">Post-release verification</span>
+          <strong class="proof-v proof-v-ok" data-tm="verify.hashMatchLabel">Full hash passed</strong>
+          <span class="proof-d"><span data-tm="verify.orphanRowsLabel">0 orphans</span> · 10 tables</span>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 02 · THE CUTOVER MOMENT -->
-    <section class="sec wrap" id="cutover" data-chapter="cutover" aria-labelledby="cutover-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 02</span> / The Cutover Moment</p>
-        <h2 id="cutover-h">One tenant's writes paused for <em data-tm="cutover.pauseLabel">68.26 ms</em>. Other tenants kept writing.</h2>
-        <p class="sec-note">A lock inside the database pauses writes for the moving tenant only. During this pause, <code>tenantmove</code> copies the last recorded changes, updates ID counters, takes a consistent snapshot of the target, and switches traffic to it, then releases the lock. Rows are not counted during the pause, and a configurable time limit caps how long it lasts.</p>
-      </div>
-
-      <!-- Interactive Cutover Simulator -->
-      <div class="cutover-console" id="cutover-console">
-        <div class="cc-top">
-          <div class="cc-clock-wrap">
-            <span class="cc-label">WRITE-PAUSE TIMER (MOVING TENANT ONLY)</span>
-            <div class="cc-clock" id="cc-clock" aria-live="polite">
-              <span class="cc-ms" id="cc-ms" data-tm="cutover.pauseValueLabel">68.26</span><span class="cc-unit">ms</span>
+    <!-- PINNED SCROLL-SCRUBBED TENANTMOVE STORY -->
+    <section class="story-track" id="story" data-chapter="story" aria-labelledby="story-h">
+      <div class="story-sticky">
+        <div class="wrap story-inner">
+          <div class="story-top">
+            <div class="story-head-l">
+              <p class="sec-n"><span>01 · Flagship Go System</span> / tenantmove</p>
+              <h2 id="story-h">One tenant moved out of a live Postgres database in four beats.</h2>
             </div>
-            <span class="range cc-range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> range across 3 runs · median shown</span>
-            <span class="cc-state" id="cc-state">LOCK RELEASED · ROUTING ON TARGET · 0 FAILED QUERIES</span>
-          </div>
-          <div class="cc-actions">
-            <button type="button" class="btn btn-primary" id="replay-cutover">
-              <span class="btn-label">Replay cutover</span>
-              <span class="btn-arrow" aria-hidden="true">↻</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="cc-lanes" aria-label="Traffic lanes during cutover">
-          <div class="cc-lane" id="lane-moved">
-            <div class="cc-lane-meta">
-              <span class="lane-name">moved tenant <span class="lane-role">(1.16M rows)</span></span>
-              <span class="lane-status" id="lane-moved-status">TARGET ACTIVE · 0 FAILED QUERIES</span>
-            </div>
-            <div class="cc-track">
-              <div class="cc-seg cc-seg-src" style="width: 36%"><span>Original DB writes</span></div>
-              <div class="cc-seg cc-seg-fence" id="cc-fence-bar" style="width: 20%"><span><b data-tm="cutover.pauseLabel">68.26 ms</b></span></div>
-              <div class="cc-seg cc-seg-dst" style="width: 44%"><span class="dst-full">New DB writes resumed</span><span class="dst-short">New DB</span></div>
-              <div class="cc-playhead" id="cc-playhead" aria-hidden="true"></div>
+            <div class="story-head-r">
+              <span class="local-badge">Local Go build · plain PG 17.12 · no proxy</span>
+              <a class="btn btn-primary magnetic" href="/tenantmove/">
+                <span class="btn-label">Full benchmark &amp; console</span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
 
-          <div class="cc-lane" id="lane-others">
-            <div class="cc-lane-meta">
-              <span class="lane-name">other tenants <span class="lane-role">(48 conns · 5,600 ops/s shared load)</span></span>
-              <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON ORIGINAL DB</span>
+          <div class="story-pills" role="tablist" aria-label="Migration story beats">
+            <button type="button" class="story-pill is-active" data-beat="0" aria-selected="true"><span>01</span> Stream</button>
+            <button type="button" class="story-pill" data-beat="1" aria-selected="false"><span>02</span> Cutover</button>
+            <button type="button" class="story-pill" data-beat="2" aria-selected="false"><span>03</span> Compare</button>
+            <button type="button" class="story-pill" data-beat="3" aria-selected="false"><span>04</span> Verify</button>
+            <div class="story-prog" aria-hidden="true"><i id="story-prog-fill"></i></div>
+          </div>
+
+          <div class="story-grid">
+            <!-- Left: Beat Narrative Cards -->
+            <div class="story-beats">
+              <article class="beat is-active" data-beat-card="0">
+                <span class="beat-k">BEAT 01 · LOGICAL BACKFILL</span>
+                <h3>Stream <em>1.16M rows</em> across 10 linked tables.</h3>
+                <p>Parent tables copy first while live traffic stays at <b>5,600 ops/s</b> on the shared database. No proxy, no table partition conversion.</p>
+              </article>
+
+              <article class="beat" data-beat-card="1">
+                <span class="beat-k">BEAT 02 · THE 68.26 ms CUTOVER</span>
+                <h3>Pause <em>one tenant</em>. Keep everyone else writing.</h3>
+                <p>A targeted database lock pauses only the moving tenant for <b>68.26 ms</b> median [9.66–196.31], drains final changes, syncs ID counters, flips routing, and releases. Other tenants stay at <b>2.95 ms p99</b> with <b>0 failed queries</b>.</p>
+              </article>
+
+              <article class="beat" data-beat-card="2">
+                <span class="beat-k">BEAT 03 · HEAD-TO-HEAD</span>
+                <h3><em>68.26 ms</em> vs 1,336 ms LokaDB<sup class="fn">¹</sup>.</h3>
+                <p>Across 3 runs on PostgreSQL 17.12, tenantmove had <b>0 failed queries</b> while LokaDB<sup class="fn">¹</sup> switched all tenants for <b>1,336 ms</b> with <b>3,938 failed queries</b> and <b>14.8 ms</b> other-tenant p99. At <b>3,016,000 rows</b>, tenantmove paused for <b>78.17 ms</b>.</p>
+              </article>
+
+              <article class="beat" data-beat-card="3">
+                <span class="beat-k">BEAT 04 · POST-RELEASE VERIFY</span>
+                <h3>Prove <em>every row</em> before purging.</h3>
+                <p>Using the consistent snapshot taken during the pause, 128-bit checksums verify all 10 tables in <b>13,929.7 ms</b>: <b>Full hash passed · 0 orphans · 0 failed queries</b>.</p>
+              </article>
             </div>
-            <div class="cc-track cc-track-ok">
-              <div class="cc-seg cc-seg-steady" style="width: 100%"><span>kept writing · <span data-tm="cutover.otherFailedQueriesLabel">0</span> failed queries · 0.5 s post-release p99 <span data-tm="cutover.otherP99Label">2.95 ms</span></span></div>
+
+            <!-- Right: Live Scrubbed Visual Stage -->
+            <div class="story-visual" aria-live="polite">
+              <!-- Panel 0: Stream -->
+              <div class="sv-panel is-active" data-beat-panel="0">
+                <div class="sv-head">
+                  <span>10 LINKED TABLES · PARENT FIRST</span>
+                  <strong id="sv-stream-pct">100%</strong>
+                </div>
+                <div class="sv-tables" id="sv-tables">
+                  <div class="sv-t"><span>organizations</span><i></i></div>
+                  <div class="sv-t"><span>users</span><i></i></div>
+                  <div class="sv-t"><span>accounts</span><i></i></div>
+                  <div class="sv-t"><span>subscriptions</span><i></i></div>
+                  <div class="sv-t"><span>invoices</span><i></i></div>
+                  <div class="sv-t"><span>invoice_lines</span><i></i></div>
+                  <div class="sv-t"><span>payments</span><i></i></div>
+                  <div class="sv-t"><span>refunds</span><i></i></div>
+                  <div class="sv-t"><span>ledger_entries</span><i></i></div>
+                  <div class="sv-t"><span>audit_events</span><i></i></div>
+                </div>
+                <div class="sv-foot"><span>1.16M rows · 16,368.2 ms total move</span><span>5,600 ops/s live</span></div>
+              </div>
+
+              <!-- Panel 1: Cutover -->
+              <div class="sv-panel" data-beat-panel="1">
+                <div class="sv-head">
+                  <span>WRITE-PAUSE TIMER (MOVING TENANT ONLY)</span>
+                  <span class="sv-badge" id="sv-cut-badge">LOCK RELEASED</span>
+                </div>
+                <div class="sv-big-clock"><span id="sv-cut-ms">68.26</span><small>ms</small></div>
+                <div class="sv-lanes">
+                  <div class="sv-lane">
+                    <div class="sv-lane-l"><span>Moved tenant</span><b id="sv-lane-state">Target active · 0 failed</b></div>
+                    <div class="sv-track">
+                      <span class="sv-seg-a">Orig</span>
+                      <span class="sv-seg-b">68.26 ms</span>
+                      <span class="sv-seg-c">Target DB</span>
+                      <i class="sv-playhead" id="sv-playhead"></i>
+                    </div>
+                  </div>
+                  <div class="sv-lane">
+                    <div class="sv-lane-l"><span>Other tenants</span><b class="ok">2.95 ms p99 · 0 failed</b></div>
+                    <div class="sv-track sv-track-ok"><span class="sv-seg-ok">Kept reading &amp; writing on original DB</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 2: Compare -->
+              <div class="sv-panel" data-beat-panel="2">
+                <div class="sv-head">
+                  <span>WRITE PAUSE · LOG₁₀ SCALE</span>
+                  <span>MEDIANS OF 3 RUNS</span>
+                </div>
+                <div class="sv-bars">
+                  <div class="sv-bar is-win">
+                    <div class="sv-bar-m"><span><b>tenantmove</b> (moved tenant)</span><b>68.26 ms</b></div>
+                    <div class="sv-bar-t"><i style="--w: 43.69%"></i></div>
+                  </div>
+                  <div class="sv-bar">
+                    <div class="sv-bar-m"><span>LokaDB<sup class="fn">¹</sup> (all-tenant switch)</span><b>1,336 ms</b></div>
+                    <div class="sv-bar-t"><i style="--w: 74.47%"></i></div>
+                  </div>
+                  <div class="sv-bar">
+                    <div class="sv-bar-m"><span>Offline move</span><b>15,768.0 ms</b></div>
+                    <div class="sv-bar-t"><i style="--w: 100%"></i></div>
+                  </div>
+                </div>
+                <div class="sv-deltas">
+                  <div><span>Other p99</span><b>2.95 ms</b> vs 14.8 ms<sup class="fn">¹</sup></div>
+                  <div><span>Failed</span><b>0</b> vs 3,938<sup class="fn">¹</sup></div>
+                </div>
+              </div>
+
+              <!-- Panel 3: Verify -->
+              <div class="sv-panel" data-beat-panel="3">
+                <div class="sv-head">
+                  <span>128-BIT SNAPSHOT VERIFICATION</span>
+                  <span class="sv-badge sv-badge-ok">FULL HASH PASSED</span>
+                </div>
+                <div class="sv-hashes">
+                  <div class="sv-hrow"><span>SOURCE</span><code>9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code></div>
+                  <div class="sv-hrow"><span>TARGET</span><code>9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code></div>
+                </div>
+                <div class="sv-vstats">
+                  <div><strong>0 orphans</strong><span>FK checks across 10 tables</span></div>
+                  <div><strong>13,929.7 ms</strong><span>post-release full hash</span></div>
+                </div>
+                <a class="sv-cta" href="/tenantmove/#verify">Run the live 10-table animated hash verifier →</a>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="cc-scrub-row">
-          <label class="cc-scrub-label" for="cc-scrub">Scrub cutover timeline</label>
-          <input type="range" id="cc-scrub" class="cc-scrub" min="0" max="100" value="100" aria-label="Scrub cutover timeline from 0 to 100 percent">
-          <span class="cc-scrub-phase" id="cc-scrub-phase">t+68.26 ms · Released</span>
-        </div>
-      </div>
-
-      <!-- Head-to-head comparison bars -->
-      <div class="bench-grid" aria-label="Head-to-head benchmark comparison">
-        <div class="bench-card">
-          <div class="bench-h">
-            <h3>Moved tenant write pause</h3>
-            <span>Lower is better · logarithmic scale · medians of 3 runs</span>
-          </div>
-          <div class="bars">
-            <div class="bar-row is-win">
-              <div class="bar-meta"><span><b>tenantmove</b> (moved tenant only)</span><b data-tm="cutover.pauseLabel">68.26 ms</b></div>
-              <div class="bar-track"><div class="bar-fill bar-accent" data-bar-pct="43.69" style="--pct: 43.69%"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta"><span>LokaDB<sup class="fn">¹</sup> (all-tenant switch)</span><b data-tm="cutover.lokadbSwitchLabel">1,336 ms</b></div>
-              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="74.47" style="--pct: 74.47%"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-meta"><span>Offline move</span><b data-tm="cutover.offlineLabel">15,768.0 ms</b></div>
-              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="100.00" style="--pct: 100.00%"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bench-card">
-          <div class="bench-h">
-            <h3>Collateral impact on live traffic</h3>
-            <span>PG 17.12 · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant · <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span></span>
-          </div>
-          <dl class="delta-list">
-            <div class="delta-row">
-              <dt>Other tenants write p99, 0.5 s after release</dt>
-              <dd>
-                <span class="delta-win"><b data-tm="cutover.otherP99Label">2.95 ms</b> tenantmove</span>
-                <span class="delta-vs">vs <b data-tm="cutover.lokadbOtherP99Label">14.8 ms</b> LokaDB<sup class="fn">¹</sup></span>
-              </dd>
-            </div>
-            <div class="delta-row">
-              <dt>Failed queries (moved tenant, across 3 runs)</dt>
-              <dd>
-                <span class="delta-win"><b data-tm="cutover.failedQueriesLabel">0</b> tenantmove</span>
-                <span class="delta-vs">vs <b data-tm="cutover.lokadbFailedQueriesLabel">3,938</b> LokaDB<sup class="fn">¹</sup></span>
-              </dd>
-            </div>
-            <div class="delta-row">
-              <dt>Data integrity after cutover</dt>
-              <dd>
-                <span class="delta-win"><b data-tm="verify.hashMatchLabel">Full hash passed</b></span>
-                <span class="delta-vs"><b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    <p class="bench-note bench-note-cutover">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count. The offline baseline above was measured in the same later benchmark run as tenantmove.</p>
-
-      <!-- Larger tenant comparison -->
-      <aside class="size-callout" id="size-callout" aria-labelledby="size-callout-h">
-        <div class="size-intro">
-          <h3 id="size-callout-h">Write pause by tenant size</h3>
-          <p>The moved tenant's writes paused for <span data-tm="cutover.pauseLabel">68.26 ms</span> with <span data-tm="scale.movedRowsLabel">1.16M</span> rows and <span data-tm="larger.pauseLabel">78.17 ms</span> with <span data-tm="larger.rowsLabel">3,016,000</span> rows. Medians of 3 runs at <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span>; no row-count check runs inside the pause.</p>
-        </div>
-        <table class="size-table">
-          <thead><tr><th scope="col">Moved tenant</th><th scope="col">Write pause</th><th scope="col">Other tenants p99, 0.5 s after release</th><th scope="col">Failed queries &amp; verification</th></tr></thead>
-          <tbody>
-            <tr>
-              <th scope="row"><span data-tm="scale.movedRowsLabel">1.16M</span> rows</th>
-              <td data-label="Write pause"><strong><span data-tm="cutover.pauseLabel">68.26 ms</span></strong><small class="range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span></small></td>
-              <td data-label="Other tenants p99"><span data-tm="cutover.otherP99Label">2.95 ms</span></td>
-              <td data-label="Checks"><span data-tm="verify.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
-            </tr>
-            <tr>
-              <th scope="row"><span data-tm="larger.rowsLabel">3,016,000</span> rows<small class="range"><span data-tm="larger.dbSizeLabel">2,050.8 MB</span> database</small></th>
-              <td data-label="Write pause"><strong><span data-tm="larger.pauseLabel">78.17 ms</span></strong><small class="range"><span data-tm="larger.pauseRangeLabel">[54.85–94.36]</span></small></td>
-              <td data-label="Other tenants p99"><span data-tm="larger.otherP99Label">6.44 ms</span></td>
-              <td data-label="Checks"><span data-tm="larger.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
-            </tr>
-          </tbody>
-        </table>
-      </aside>
-      </section>
-
-    <!-- CHAPTER 03 · VERIFICATION & TABLEDIFF -->
-    <section class="sec wrap" id="verify" data-chapter="verify" aria-labelledby="verify-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 03</span> / Verification &amp; Hash Match</p>
-        <h2 id="verify-h">Before purging, compare counts and hashes.</h2>
-        <p class="sec-note">After the pause, <code>tenantmove</code> compares checksums of the rows in both databases and checks for rows whose related records are missing, using the consistent snapshot taken during the pause. <code>tablediff</code> is a separate tool for finding rows that differ between two Postgres databases.</p>
-      </div>
-
-      <!-- Hash Match Finale -->
-      <div class="verify-card" id="verify-card">
-        <div class="vc-top">
-          <div>
-            <span class="vc-k">POST-RELEASE SNAPSHOT VERIFICATION</span>
-            <p class="vc-sub">128-bit checksums · 10 tables · displayed hash is illustrative · <span data-tm="scale.movedRowsLabel">1.16M</span> rows</p>
-          </div>
-          <div class="vc-stamp" id="vc-stamp">
-            <span class="vc-stamp-dot" aria-hidden="true"></span>
-            <span id="vc-stamp-text">VERIFIED · FULL HASH PASSED</span>
-          </div>
-        </div>
-
-        <div class="hash-compare">
-          <div class="hash-row">
-            <span class="hash-label">SOURCE SNAPSHOT</span>
-            <code class="hash-val" id="hash-src">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
-          </div>
-          <div class="hash-row">
-            <span class="hash-label">TARGET SNAPSHOT</span>
-            <code class="hash-val" id="hash-dst">9f4c81e2 3a07d5b1 6c2e940a d18f3b74</code>
-          </div>
-        </div>
-
-        <div class="vc-checks">
-          <span><span data-tm="verify.hashMatchLabel">Full hash passed</span></span>
-          <span><b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
-          <span><b data-tm="verify.failedQueriesLabel">0 failed queries</b></span>
-          <button type="button" class="btn-inline" id="replay-verify">Re-run hash check ↻</button>
+          <p class="story-fn">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count. Offline baseline measured in the same later run as tenantmove.</p>
         </div>
       </div>
-
-      <!-- tablediff showcase -->
-      <article class="feature-proj" id="tablediff">
-        <div class="fp-head">
-          <div>
-            <span class="fp-k">STANDALONE VERIFIER · GO / POSTGRESQL · DEC 2026</span>
-            <h3><a href="/projects/tablediff/">tablediff</a></h3>
-          </div>
-          <div class="fp-links">
-            <a class="dd" href="/projects/tablediff/">Read deep dive <span aria-hidden="true">→</span></a>
-            <a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <p class="fp-sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ. Accepts composite keys of integers or UUIDs.</p>
-        <div class="fp-stats">
-          <div><strong>Up to ~2x faster</strong><span>than reladiff on 10M-row tables, depending on the case</span></div>
-          <div><strong>0 false positives · 0 misses</strong><span>across ~2M planted differences in 900 randomized cases</span></div>
-          <div><strong>Composite keys</strong><span>supports integer and UUID composite primary keys</span></div>
-        </div>
-      </article>
     </section>
 
-    <!-- CHAPTER 04 · OTHER GO SYSTEMS -->
-    <section class="sec wrap" id="systems" data-chapter="systems" aria-labelledby="systems-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 04</span> / Other Go Systems</p>
-        <h2 id="systems-h">Built in Go, designed to fail loudly.</h2>
-        <p class="sec-note">Developer tooling, an LLM gateway, rate-limiting middleware, and a real-time WebSocket server.</p>
+    <!-- SCROLL-VELOCITY STACK MARQUEE -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track">
+        <div class="marquee-set">
+          <span>Go</span><i>·</i><span>PostgreSQL 17.12</span><i>·</i><span>Logical Replication</span><i>·</i><span>128-bit Checksums</span><i>·</i><span>Redis</span><i>·</i><span>Node.js</span><i>·</i><span>Express</span><i>·</i><span>MongoDB</span><i>·</i><span>Docker</span><i>·</i><span>go test -race</span><i>·</i><span>0 B/op</span><i>·</i>
+        </div>
+        <div class="marquee-set">
+          <span>Go</span><i>·</i><span>PostgreSQL 17.12</span><i>·</i><span>Logical Replication</span><i>·</i><span>128-bit Checksums</span><i>·</i><span>Redis</span><i>·</i><span>Node.js</span><i>·</i><span>Express</span><i>·</i><span>MongoDB</span><i>·</i><span>Docker</span><i>·</i><span>go test -race</span><i>·</i><span>0 B/op</span><i>·</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPACT GO PROJECTS GRID -->
+    <section class="sec sec-v2 wrap" id="projects" data-chapter="projects" data-reveal aria-labelledby="projects-h">
+      <div class="sec-h-compact">
+        <div>
+          <p class="sec-n"><span>02 · Systems</span> / Built in Go</p>
+          <h2 id="projects-h">Five Go systems, benchmarked and built to fail loudly.</h2>
+        </div>
+        <a class="sec-more" href="/tenantmove/">tenantmove deep dive <span aria-hidden="true">→</span></a>
       </div>
 
-      <div class="grid2">
-        <article class="cell" id="whence">
-          <div class="cell-top"><span class="idx">04.1</span><span class="date">Jul 2026 – Sep 2026</span></div>
+      <div class="pgrid-5">
+        <article class="pcard" id="tablediff">
+          <div class="pcard-top"><span class="pcard-stack">Go · PostgreSQL</span><span class="pcard-date">Dec 2026</span></div>
+          <h3><a href="/projects/tablediff/">tablediff</a></h3>
+          <p class="pcard-sum">Checks whether two Postgres databases hold the same rows and finds the ones that differ, with integer or UUID composite keys.</p>
+          <div class="pcard-metric"><strong>Up to ~2x faster</strong><span>than reladiff on 10M rows · 0 false positives</span></div>
+          <div class="pcard-viz" aria-hidden="true"><span style="--v:88%"></span><span style="--v:62%"></span><span style="--v:94%"></span><span style="--v:45%"></span><span style="--v:78%"></span></div>
+          <div class="pcard-links">
+            <a class="dd" href="/projects/tablediff/">Deep dive <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/Amag1n3/tablediff" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="pcard" id="whence">
+          <div class="pcard-top"><span class="pcard-stack">Go · stdlib only</span><span class="pcard-date">Jul–Sep 2026</span></div>
           <h3><a href="/projects/whence/">whence</a></h3>
-          <p class="stack">Go, stdlib only</p>
-          <p class="sum">Records why code was written that way and shows it to an AI coding agent before it edits.</p>
-          <ul class="hl">
-            <li><b>6.3 ms</b> to show an agent the recorded reasons before an edit · fail-open</li>
-            <li><b>~26% → ~54%</b> share of collected records that are genuine decisions<span class="cav">Hand-read sample of 19 stdlib records; recall on decisions dropped by more than half.</span></li>
-          </ul>
-          <p class="cell-links">
-            <a class="dd" href="/projects/whence/">Read deep dive <span aria-hidden="true">→</span></a>
-            <a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-            <a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi <span aria-hidden="true">↗</span></a>
-          </p>
-        </article>
-
-        <article class="cell" id="coalesce">
-          <div class="cell-top"><span class="idx">04.2</span><span class="date">Jul 2026</span></div>
-          <h3><a href="/projects/coalesce/">Coalesce</a></h3>
-          <p class="stack">Go LLM gateway</p>
-          <p class="sum">Sends AI chat requests to several providers through one OpenAI-compatible API, with failures kept from spreading.</p>
-          <ul class="hl">
-            <li><b>6.3 ns · 0 B/op</b> circuit breaker check; bad requests fail right away</li>
-            <li><b>~600x faster</b> repeated queries, 380 ms → 0.6 ms, via exact caching</li>
-          </ul>
-          <p class="cell-links">
-            <a class="dd" href="/projects/coalesce/">Read deep dive <span aria-hidden="true">→</span></a>
-            <a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-          </p>
-        </article>
-
-        <article class="cell" id="limiter">
-          <div class="cell-top"><span class="idx">04.3</span><span class="date">Mar 2026</span></div>
-          <h3><a href="/projects/rate-limiter/">HTTP Rate Limiter</a></h3>
-          <p class="stack">Go middleware</p>
-          <p class="sum">A Go library that protects APIs from abuse by capping how many requests each client can send.</p>
-          <ul class="hl">
-            <li><b>57 ns</b> Token Bucket · <b>74 ns</b> Fixed Window, per check</li>
-            <li><b>0 B/op</b> · passes <code class="nowrap">go test -race</code> · benchmarks run in CI</li>
-          </ul>
-          <p class="cell-links">
-            <a class="dd" href="/projects/rate-limiter/">Read deep dive <span aria-hidden="true">→</span></a>
-            <a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-          </p>
-        </article>
-
-        <article class="cell" id="wireroom">
-          <div class="cell-top"><span class="idx">04.4</span><span class="date">Apr 2026</span></div>
-          <h3><a href="https://github.com/Amag1n3/WireRoom" target="_blank" rel="noopener">WireRoom</a></h3>
-          <p class="stack">Go, WebSockets</p>
-          <p class="sum">Real-time, room-based chat application built with Go and WebSockets, with concurrent client management using goroutines and mutexes.</p>
-          <ul class="hl">
-            <li>Username validation and dynamic room generation</li>
-            <li>Write-up on DEV: Building a Production WebSocket Chat Server in Go — What I Learned</li>
-          </ul>
-          <p class="cell-links">
-            <a href="https://github.com/Amag1n3/WireRoom" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-            <a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969" target="_blank" rel="noopener">DEV write-up <span aria-hidden="true">↗</span></a>
-          </p>
-        </article>
-      </div>
-
-      <!-- Compact Log10 Latency Scale -->
-      <figure class="scale" aria-labelledby="scale-h">
-        <figcaption class="scale-h">
-          <span id="scale-h">Measured latency spectrum <span class="muted nowrap">· log₁₀</span></span>
-          <span class="muted">6.3 ns → 29 s across Go systems &amp; Sama</span>
-        </figcaption>
-        <div class="scale-plot" role="list">
-          <div class="scale-axis" aria-hidden="true">
-            <span style="--x:0.0%">1 ns</span>
-            <span style="--x:18.18%">100 ns</span>
-            <span style="--x:36.36%">10 µs</span>
-            <span style="--x:54.55%">1 ms</span>
-            <span style="--x:72.73%">100 ms</span>
-            <span style="--x:90.91%">10 s</span>
+          <p class="pcard-sum">Records why code was written that way and shows it to an AI coding agent before it edits.</p>
+          <div class="pcard-metric"><strong>6.3 ms</strong><span>pre-edit context · fail-open · ~26% → ~54% precision</span></div>
+          <div class="pcard-viz" aria-hidden="true"><span style="--v:40%"></span><span style="--v:75%"></span><span style="--v:54%"></span><span style="--v:86%"></span><span style="--v:64%"></span></div>
+          <div class="pcard-links">
+            <a class="dd" href="/projects/whence/">Deep dive <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/Amag1n3/whence" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://whence.fyi" target="_blank" rel="noopener">whence.fyi ↗</a>
           </div>
-          <div class="scale-line" aria-hidden="true"></div>
-          <button data-v="6.3 ns" data-d="Coalesce · circuit breaker check" class="pt" role="listitem" type="button" style="--x:7.3%; --lane:0" data-scroll="coalesce"><i></i><span class="pt-l"><b>6.3 ns</b> Coalesce</span></button>
-          <button data-v="57 ns" data-d="HTTP Rate Limiter · Token Bucket" class="pt" role="listitem" type="button" style="--x:16.0%; --lane:1" data-scroll="limiter"><i></i><span class="pt-l"><b>57 ns</b> Token Bucket</span></button>
-          <button data-v="0.6 ms" data-d="Coalesce · exact cache hit" class="pt" role="listitem" type="button" style="--x:52.5%; --lane:0" data-scroll="coalesce"><i></i><span class="pt-l"><b>0.6 ms</b> Cache hit</span></button>
-          <button data-v="2.95 ms" data-d="tenantmove · other tenants p99 post-release" class="pt" data-tm-scale="cutover.otherP99Ms" role="listitem" type="button" style="--x:58.8%; --lane:2" data-scroll="cutover"><i></i><span class="pt-l"><b>2.95 ms</b> Other p99</span></button>
-          <button data-v="6.3 ms" data-d="whence · pre-edit context" class="pt" role="listitem" type="button" style="--x:61.8%; --lane:1" data-scroll="whence"><i></i><span class="pt-l"><b>6.3 ms</b> whence</span></button>
-          <button data-v="68.26 ms" data-d="tenantmove · moved tenant write pause" class="pt" data-tm-scale="cutover.pauseMs" role="listitem" type="button" style="--x:71.2%; --lane:0" data-scroll="cutover"><i></i><span class="pt-l"><b>68.26 ms</b> Cutover</span></button>
-          <button data-v="~2.5 s" data-d="Sama · Proposal AI generation (from 29 s)" class="pt" role="listitem" type="button" style="--x:85.4%; --lane:1" data-scroll="proposal"><i></i><span class="pt-l end"><b>~2.5&nbsp;s</b> Proposal AI</span></button>
-          <div class="needle" aria-hidden="true"><span class="needle-tag">—</span><i class="needle-line"></i></div>
+        </article>
+
+        <article class="pcard" id="coalesce">
+          <div class="pcard-top"><span class="pcard-stack">Go · LLM Gateway</span><span class="pcard-date">Jul 2026</span></div>
+          <h3><a href="/projects/coalesce/">Coalesce</a></h3>
+          <p class="pcard-sum">Routes AI chat requests across providers through one OpenAI-compatible API with isolated failures.</p>
+          <div class="pcard-metric"><strong>6.3 ns · 0 B/op</strong><span>circuit breaker · ~600x faster exact cache (0.6 ms)</span></div>
+          <div class="pcard-viz" aria-hidden="true"><span style="--v:96%"></span><span style="--v:32%"></span><span style="--v:88%"></span><span style="--v:24%"></span><span style="--v:92%"></span></div>
+          <div class="pcard-links">
+            <a class="dd" href="/projects/coalesce/">Deep dive <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/Amag1n3/Coalesce" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="pcard" id="limiter">
+          <div class="pcard-top"><span class="pcard-stack">Go · Middleware</span><span class="pcard-date">Mar 2026</span></div>
+          <h3><a href="/projects/rate-limiter/">HTTP Rate Limiter</a></h3>
+          <p class="pcard-sum">Protects APIs from abuse with lock-conscious Token Bucket and Fixed Window limiters.</p>
+          <div class="pcard-metric"><strong>57 ns / 74 ns</strong><span>per check · 0 B/op · passes <code>go test -race</code></span></div>
+          <div class="pcard-viz" aria-hidden="true"><span style="--v:70%"></span><span style="--v:84%"></span><span style="--v:60%"></span><span style="--v:90%"></span><span style="--v:50%"></span></div>
+          <div class="pcard-links">
+            <a class="dd" href="/projects/rate-limiter/">Deep dive <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/Amag1n3/rate-limiter" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </article>
+
+        <article class="pcard" id="wireroom">
+          <div class="pcard-top"><span class="pcard-stack">Go · WebSockets</span><span class="pcard-date">Apr 2026</span></div>
+          <h3><a href="https://github.com/Amag1n3/WireRoom" target="_blank" rel="noopener">WireRoom</a></h3>
+          <p class="pcard-sum">Real-time room-based WebSocket chat server with concurrent client management using goroutines and mutexes.</p>
+          <div class="pcard-metric"><strong>Concurrent rooms</strong><span>username validation · dynamic room lifecycle</span></div>
+          <div class="pcard-viz" aria-hidden="true"><span style="--v:55%"></span><span style="--v:72%"></span><span style="--v:85%"></span><span style="--v:68%"></span><span style="--v:78%"></span></div>
+          <div class="pcard-links">
+            <a href="https://github.com/Amag1n3/WireRoom" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969" target="_blank" rel="noopener">DEV write-up ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMPACT SAMA PRODUCTION EXPERIENCE -->
+    <section class="sec sec-v2 wrap" id="sama" data-chapter="sama" data-reveal aria-labelledby="sama-h">
+      <div class="sec-h-compact">
+        <div>
+          <p class="sec-n"><span>03 · Production</span> / Internship</p>
+          <h2 id="sama-h"><a class="h-link" href="https://www.sama.live/" target="_blank" rel="noopener">Sama (ODRWays) <span aria-hidden="true">↗</span></a> — Software Engineering Intern</h2>
         </div>
-        <div class="scale-readout" aria-hidden="true"><span class="ro-k">Reading</span><span class="ro-v" id="scale-readout">hover a point</span><span class="ro-d" id="scale-readout-d">7 measured latencies on a log₁₀ axis</span></div>
-        <ol class="scale-list">
-          <li><a href="#coalesce" data-scroll="coalesce"><b>6.3 ns</b><span>Coalesce circuit breaker check</span></a></li>
-          <li><a href="#limiter" data-scroll="limiter"><b>57 ns</b><span>HTTP Rate Limiter · Token Bucket</span></a></li>
-          <li><a href="#coalesce" data-scroll="coalesce"><b>0.6 ms</b><span>Coalesce cache hit (from 380 ms)</span></a></li>
-          <li><a href="#cutover" data-scroll="cutover"><b data-tm="cutover.otherP99Label">2.95 ms</b><span>tenantmove · other tenants p99 post-release</span></a></li>
-          <li><a href="#whence" data-scroll="whence"><b>6.3 ms</b><span>whence pre-edit check</span></a></li>
-          <li><a href="#cutover" data-scroll="cutover"><b data-tm="cutover.pauseLabel">68.26 ms</b><span>tenantmove · moved tenant write pause</span></a></li>
-          <li><a href="#proposal" data-scroll="proposal"><b>~2.5&nbsp;s</b><span>Sama Proposal AI generation (from 29&nbsp;s)</span></a></li>
-        </ol>
-      </figure>
-    </section>
-
-    <!-- CHAPTER 05 · PRODUCTION WORK · SAMA -->
-    <section class="sec wrap" id="sama" data-chapter="sama" aria-labelledby="sama-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 05</span> / Production Experience</p>
-        <h2 id="sama-h">Production work · <a class="h-link" href="https://www.sama.live/" target="_blank" rel="noopener">Sama (ODRWays) <span aria-hidden="true">↗</span></a></h2>
-        <p class="sec-note">Live online dispute resolution for loan and recovery cases.</p>
-      </div>
-      <div class="role-bar">
-        <span class="role-t">Software Engineering Intern</span>
-        <span>Jun 2026 – Oct 2026</span>
-        <span>Node.js, Express, MongoDB</span>
-        <span>Bangalore / Remote</span>
+        <div class="sama-meta-inline">
+          <span>Jun 2026 – Oct 2026</span>
+          <span>Node.js · Express · MongoDB</span>
+          <span>Bangalore / Remote</span>
+        </div>
       </div>
 
-      <div class="grid2">
-        <article class="cell" id="tags">
-          <div class="cell-top"><span class="idx">05.1</span><span class="date">Node.js, Express, MongoDB</span></div>
+      <div class="sama-4">
+        <article class="scell">
           <h3>Tags</h3>
-          <p class="sum">Census first, build second: an audit-friendly labeling path.</p>
-          <dl class="metrics">
-            <div><dt><b>215</b> live tags vs ~20 in the spec</dt><dd>found across 1,252,259 cases, reversing a month of planned work</dd></div>
-            <div><dt><b>~3,300</b> case-label pairs · <b>0</b> case documents rewritten</dt><dd>built and deployed a dual-write: a names array plus an immutable event log</dd></div>
-          </dl>
+          <p class="scell-m"><b>215</b> live tags across 1,252,259 cases</p>
+          <p>Census reversed a month of planned work; shipped dual-write names + immutable event log with <b>0</b> case docs rewritten.</p>
         </article>
-
-        <article class="cell" id="onboarding">
-          <div class="cell-top"><span class="idx">05.2</span><span class="date">Node.js, Express, MongoDB</span></div>
-          <h3>Respondent Onboarding Flow</h3>
-          <p class="sum">Built and deployed the UI and backend for the SMS-link flow that turns dense legal notices into a plain view of options and next steps.</p>
-          <dl class="metrics">
-            <div><dt>OTP per <code>caseId</code></dt><dd>ownership verification rate-limited per caseId to block phone-number enumeration</dd></div>
-            <div><dt>Fails loudly</dt><dd>the ownership check always runs, and consent fails loudly, never a silent 200</dd></div>
-          </dl>
+        <article class="scell">
+          <h3>Respondent Onboarding</h3>
+          <p class="scell-m">OTP per <code>caseId</code> · fails loudly</p>
+          <p>SMS-link UI and backend turning legal notices into plain next steps; per-caseId rate limit blocks enumeration.</p>
         </article>
-
-        <article class="cell" id="proposal">
-          <div class="cell-top"><span class="idx">05.3</span><span class="date">Node.js, Express, MongoDB</span></div>
+        <article class="scell">
           <h3>Proposal AI</h3>
-          <p class="sum">Faster generation, same contract.</p>
-          <dl class="metrics">
-            <div><dt>29s → <b>~2.5s</b></dt><dd>generation latency cut without changing the contract</dd></div>
-            <div><dt><b>15/16</b> correct · <b>5/5</b> held</dt><dd>real proposals correct; prompt-injection probes held; backed by 25 DB-free tests</dd></div>
-          </dl>
+          <p class="scell-m">29 s → <b>~2.5 s</b> · <b>15/16</b> correct</p>
+          <p>Cut generation latency without changing the contract; 5/5 prompt-injection probes held; 25 DB-free tests.</p>
         </article>
-
-        <article class="cell" id="sidebar">
-          <div class="cell-top"><span class="idx">05.4</span><span class="date">Node.js, Express, MongoDB</span></div>
+        <article class="scell">
           <h3>Sidebar</h3>
-          <p class="sum">Built a legal-notice term lookup that degrades on a miss: exact, then contains, then fuzzy.</p>
-          <dl class="metrics">
-            <div><dt><b>20</b> req/min/user</dt><dd>search capped per user</dd></div>
-            <div><dt>Masked · <b>23</b> languages</dt><dd>email and phone masked in results</dd></div>
-          </dl>
+          <p class="scell-m"><b>20</b> req/min · <b>23</b> languages</p>
+          <p>Legal-notice term lookup degrading exact → contains → fuzzy, with email and phone masked in results.</p>
         </article>
       </div>
     </section>
 
-    <!-- CHAPTER 06 · KNOWN ISSUES, WRITING, EDUCATION & CONTACT -->
-    <section class="sec wrap" id="issues" data-chapter="issues" aria-labelledby="issues-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Errata</span> / Self-Reported</p>
-        <h2 id="issues-h">Known issues &amp; caveats</h2>
-        <p class="sec-note">Triage is honest; fixes are not promised.</p>
-      </div>
-
-      <div class="errata">
-        <div class="err-tools" role="group" aria-label="Filter issues by status">
-          <span class="err-tools-l">Filter</span>
+    <!-- COMPACT KNOWN ISSUES -->
+    <section class="sec sec-v2 wrap" id="issues" data-chapter="issues" data-reveal aria-labelledby="issues-h">
+      <div class="issues-bar">
+        <div>
+          <p class="sec-n"><span>Errata</span> / Self-Reported</p>
+          <h2 id="issues-h">Known issues &amp; caveats</h2>
+        </div>
+        <div class="err-tools err-tools-inline" role="group" aria-label="Filter issues by status">
           <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="cnt">5</span></button>
-          <button type="button" class="chip" data-filter="open" aria-pressed="false">Unresolved <span class="cnt">4</span></button>
+          <button type="button" class="chip" data-filter="open" aria-pressed="false">Open <span class="cnt">4</span></button>
           <button type="button" class="chip" data-filter="resolved" aria-pressed="false">Resolved <span class="cnt">1</span></button>
         </div>
-        <div class="err-head" aria-hidden="true"><span>ID</span><span>Issue</span><span>Status</span></div>
-        <ol class="err-list">
-          <li class="err" data-state="open">
-            <span class="err-id">ERR-01</span>
-            <div class="err-b"><h3>Hardware illiteracy</h3><p>B.Tech in Electronics &amp; Communication Engineering. Still can't fix your Wi-Fi router; will happily debug your distributed rate limiter.</p></div>
-            <span class="tag tag-wont">Wontfix</span>
-          </li>
-          <li class="err" data-state="open">
-            <span class="err-id">ERR-02</span>
-            <div class="err-b"><h3>Premature benchmark obsession</h3><p>Will spend three hours shaving 12 ns off a hot path before deciding what to eat for dinner.</p></div>
-            <span class="tag">By design</span>
-          </li>
-          <li class="err" data-state="resolved">
-            <span class="err-id">ERR-03</span>
-            <div class="err-b"><h3>Semantic cache hostility</h3><p>Killed my own semantic cache in Coalesce after an A/B test proved it returned confident nonsense. Still don't trust vector similarity for exact answers.</p></div>
-            <span class="tag tag-ok">Resolved (with grudge)</span>
-          </li>
-          <li class="err" data-state="open">
-            <span class="err-id">ERR-04</span>
-            <div class="err-b"><h3>Allocation snobbery</h3><p>Holds irrationally strong opinions about <code>0 B/op</code> and zero patience for endpoints that return HTTP 200 on failure.</p></div>
-            <span class="tag tag-open">Open</span>
-          </li>
-          <li class="err" data-state="open">
-            <span class="err-id">ERR-05</span>
-            <div class="err-b"><h3>Football takes</h3><p>My football opinions on <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a> are considerably less benchmarked—and less race-free—than my Go code.</p></div>
-            <span class="tag">Unbenchmarked</span>
-          </li>
-        </ol>
-        <div class="err-foot">
-          <span class="muted">Found something I missed?</span>
-          <a href="mailto:amoghtyagi22092005@gmail.com?subject=Bug%20report%3A%20Amogh">[File a new issue <span aria-hidden="true">↗</span>]</a>
-        </div>
       </div>
+
+      <ol class="err-compact">
+        <li class="err" data-state="open">
+          <span class="err-id">ERR-01</span>
+          <p><b>Hardware illiteracy:</b> B.Tech ECE student who still can't fix your Wi-Fi router; will happily debug your rate limiter.</p>
+          <span class="tag tag-wont">Wontfix</span>
+        </li>
+        <li class="err" data-state="open">
+          <span class="err-id">ERR-02</span>
+          <p><b>Premature benchmark obsession:</b> Will spend three hours shaving 12 ns off a hot path before choosing dinner.</p>
+          <span class="tag">By design</span>
+        </li>
+        <li class="err" data-state="resolved">
+          <span class="err-id">ERR-03</span>
+          <p><b>Semantic cache hostility:</b> Killed my own semantic cache in Coalesce after an A/B test proved it returned confident nonsense.</p>
+          <span class="tag tag-ok">Resolved</span>
+        </li>
+        <li class="err" data-state="open">
+          <span class="err-id">ERR-04</span>
+          <p><b>Allocation snobbery:</b> Strong opinions about <code>0 B/op</code> and zero patience for endpoints returning HTTP 200 on failure.</p>
+          <span class="tag tag-open">Open</span>
+        </li>
+        <li class="err" data-state="open">
+          <span class="err-id">ERR-05</span>
+          <p><b>Football takes:</b> Opinions on <a href="https://x.com/TyagiAmogh" target="_blank" rel="noopener">X</a> are considerably less benchmarked—and less race-free—than my Go code.</p>
+          <span class="tag">Unbenchmarked</span>
+        </li>
+      </ol>
     </section>
 
-    <section class="sec wrap" id="contact" data-chapter="contact" aria-labelledby="contact-h">
-      <div class="sec-h">
-        <p class="sec-n"><span>Chapter 06</span> / Writing, Stack &amp; Contact</p>
-        <h2 id="contact-h">Ready to ship on a backend team.</h2>
-        <p class="sec-note">Looking for SDE-1 (Backend) internships or full-time roles.</p>
-      </div>
-
-      <div class="two">
-        <div class="two-l">
-          <h3 class="sub-h">Writing <span class="muted">· dev.to/amogh_tyagi</span></h3>
-          <ol class="arts">
-            <li><a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969" target="_blank" rel="noopener"><span class="date">Apr 2026</span><span class="art-t">Building a Production WebSocket Chat Server in Go — What I Learned</span><span class="ar" aria-hidden="true">↗</span></a></li>
-            <li><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i" target="_blank" rel="noopener"><span class="date">Apr 2026</span><span class="art-t">Rate Limiting at Scale: Building Fixed Window and Token Bucket in Go</span><span class="ar" aria-hidden="true">↗</span></a></li>
-          </ol>
-
-          <h3 class="sub-h">Education</h3>
-          <div class="edu">
-            <div class="edu-top"><span class="edu-n">Jaypee Institute of Information Technology, Noida</span><span class="date">Aug 2023 – May 2027</span></div>
-            <p>B.Tech, Electronics and Communication Engineering</p>
+    <!-- COMPACT CONTACT, WRITING & RESUME -->
+    <section class="sec sec-v2 sec-last wrap" id="contact" data-chapter="contact" data-reveal aria-labelledby="contact-h">
+      <div class="contact-v2">
+        <div class="contact-v2-l">
+          <p class="sec-n"><span>04 · Contact &amp; Resume</span></p>
+          <h2 id="contact-h">Ready to ship on a backend team.</h2>
+          <p class="looking"><span class="sq" aria-hidden="true"></span>Looking for SDE-1 (Backend) internships or full-time roles.</p>
+          <div class="contact-cta">
+            <a class="btn btn-primary magnetic" href="/resume"><span class="btn-label">View Resume</span><span class="btn-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-outline magnetic" href="/resume.pdf" target="_blank" rel="noopener"><span class="btn-label">Download PDF</span><span class="btn-arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost magnetic" href="mailto:amoghtyagi22092005@gmail.com"><span class="btn-label">Email Amogh</span></a>
           </div>
         </div>
 
-        <div class="two-r">
-          <h3 class="sub-h">Toolkit</h3>
-          <dl class="kit">
-            <div><dt>Languages</dt><dd>Go, SQL, JavaScript</dd></div>
-            <div><dt>Backend</dt><dd>Node.js, Express, MongoDB, PostgreSQL, Redis</dd></div>
-            <div><dt>Systems</dt><dd>REST APIs, concurrency (goroutines), logical replication, idempotent dual-writes, rate limiting, circuit breakers, OAuth 2.0</dd></div>
-            <div><dt>Tools</dt><dd>Git, GitHub Actions, Docker, Docker Compose, Linux, <code class="nowrap">go test -race</code> and <code>-bench</code> in CI</dd></div>
-          </dl>
-
-          <div class="contact-cta">
-            <a class="btn btn-primary" href="/resume"><span class="btn-label">View Resume</span><span class="btn-arrow" aria-hidden="true">→</span></a>
-            <a class="btn btn-outline" href="/resume.pdf" target="_blank" rel="noopener"><span class="btn-label">Download PDF</span><span class="btn-arrow" aria-hidden="true">↗</span></a>
-            <a class="btn btn-ghost" href="mailto:amoghtyagi22092005@gmail.com"><span class="btn-label">Email Amogh</span></a>
+        <div class="contact-v2-r">
+          <div class="mini-block">
+            <span class="mini-k">WRITING · DEV.TO</span>
+            <ul class="mini-links">
+              <li><a href="https://dev.to/amogh_tyagi/building-a-production-websocket-chat-server-in-go-what-i-learned-5969" target="_blank" rel="noopener">WebSocket Chat Server in Go ↗</a></li>
+              <li><a href="https://dev.to/amogh_tyagi/rate-limiting-at-scale-building-fixed-window-and-token-bucket-in-go-3m7i" target="_blank" rel="noopener">Rate Limiting at Scale in Go ↗</a></li>
+            </ul>
+          </div>
+          <div class="mini-block">
+            <span class="mini-k">EDUCATION &amp; CORE STACK</span>
+            <p class="mini-txt">B.Tech Electronics &amp; Communication Engineering, JIIT Noida (May 2027). Go, SQL, JavaScript · PostgreSQL, Redis, Node.js, Express, MongoDB · Docker, Linux, <code>go test -race</code>.</p>
           </div>
         </div>
       </div>
@@ -710,6 +549,7 @@
     <div class="wrap foot-in">
       <span class="foot-name">© 2027 Amogh Tyagi · Migration complete</span>
       <nav class="foot-links" aria-label="Footer links">
+        <a href="/tenantmove/">tenantmove</a>
         <a href="https://github.com/Amag1n3" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/amag1n3" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://dev.to/amogh_tyagi" target="_blank" rel="noopener">DEV</a>

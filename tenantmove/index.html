@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tenantmove — Live Single-Tenant PostgreSQL Migration · Amogh Tyagi</title>
+  <meta name="description" content="tenantmove benchmarks and interactive console: moving a 1.16M-row tenant out of a live PostgreSQL 17.12 database with a 68.26 ms write pause, 2.95 ms other-tenant p99, 0 failed queries, and full 128-bit hash verification.">
+  <link rel="canonical" href="https://amag1n3.github.io/tenantmove/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Amogh Tyagi">
+  <meta property="og:title" content="tenantmove — Live Single-Tenant PostgreSQL Migration · Amogh Tyagi">
+  <meta property="og:description" content="Moving a 1.16M-row tenant out of plain PostgreSQL 17.12 at 5,600 ops/s: 68.26 ms write pause, 2.95 ms other-tenant p99, 0 failed queries, full hash passed.">
+  <meta property="og:url" content="https://amag1n3.github.io/tenantmove/">
+  <meta property="og:image" content="https://amag1n3.github.io/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Amogh Tyagi — Backend &amp; Systems Engineer: Go, PostgreSQL, Redis, Node.js">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="tenantmove — Live Single-Tenant PostgreSQL Migration · Amogh Tyagi">
+  <meta name="twitter:description" content="Moving a 1.16M-row tenant out of plain PostgreSQL 17.12 at 5,600 ops/s: 68.26 ms write pause, 2.95 ms other-tenant p99, 0 failed queries, full hash passed.">
+  <meta name="twitter:image" content="https://amag1n3.github.io/og-image.png">
+  <meta name="twitter:creator" content="@TyagiAmogh">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4F1EA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F1EA'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23D9441E'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.classList.add("js");
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("js-motion");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="tm-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar" id="site-bar">
+    <div class="wrap bar-in">
+      <a class="mark" href="/" aria-label="Amogh Tyagi, home">
+        <span class="mark-name">Amogh Tyagi</span>
+        <span class="mark-sep" aria-hidden="true">/</span>
+        <span class="mark-meta">tenantmove</span>
+      </a>
+
+      <nav class="jump" aria-label="tenantmove chapters">
+        <a href="/"><span aria-hidden="true">←</span> Home</a>
+        <a href="#sync" data-scroll="sync"><span class="n">01</span> Sync</a>
+        <a href="#cutover" data-scroll="cutover"><span class="n">02</span> Cutover</a>
+        <a href="#benchmarks" data-scroll="benchmarks"><span class="n">03</span> Benchmarks</a>
+        <a href="#verify" data-scroll="verify"><span class="n">04</span> Verify</a>
+      </nav>
+
+      <div class="bar-r">
+        <button class="theme" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+          <span class="theme-ico" aria-hidden="true"></span>
+          <span class="theme-label" data-when="light">Dark</span>
+          <span class="theme-label" data-when="dark">Light</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="rail" aria-hidden="true"><div class="rail-fill" id="rail-fill"></div></div>
+
+    <nav class="jump jump-m" aria-label="tenantmove chapters">
+      <a href="/">← Home</a>
+      <a href="#sync" data-scroll="sync"><span class="n">01</span> Sync</a>
+      <a href="#cutover" data-scroll="cutover"><span class="n">02</span> Cutover</a>
+      <a href="#benchmarks" data-scroll="benchmarks"><span class="n">03</span> Benchmarks</a>
+      <a href="#verify" data-scroll="verify"><span class="n">04</span> Verify</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <span id="top"></span>
+
+    <!-- PAGE HERO -->
+    <section class="tm-hero wrap" aria-labelledby="tm-title">
+      <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Local Go build · plain PostgreSQL 15+ (tested on 17.12) · no proxy</p>
+      <h1 id="tm-title" data-split-reveal>tenantmove: live single-tenant migration for <em>plain PostgreSQL.</em></h1>
+      <p class="lede">Moves one tenant's rows out of a shared multi-tenant database into a dedicated database without a proxy or table partition conversion, while other tenants keep reading and writing with zero failed queries.</p>
+
+      <div class="proof-strip proof-strip-v2" aria-label="Headline tenantmove benchmark results">
+        <div class="proof-item">
+          <span class="proof-k">Moved tenant write pause</span>
+          <strong class="proof-v" data-tm="cutover.pauseLabel">68.26 ms</strong>
+          <span class="proof-d"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> · median of 3 runs</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-k">Other tenants p99</span>
+          <strong class="proof-v" data-tm="cutover.otherP99Label">2.95 ms</strong>
+          <span class="proof-d">0.5 s post-release · 5,600 ops/s</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-k">Failed queries</span>
+          <strong class="proof-v" data-tm="cutover.failedQueriesLabel">0</strong>
+          <span class="proof-d">across 3 runs (vs 3,938 LokaDB<sup class="fn">¹</sup>)</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-k">Post-release verification</span>
+          <strong class="proof-v proof-v-ok" data-tm="verify.hashMatchLabel">Full hash passed</strong>
+          <span class="proof-d"><span data-tm="verify.orphanRowsLabel">0 orphans</span> · <span data-tm="verify.hashTimeLabel">13,929.7 ms</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01 · SYNC & BACKFILL -->
+    <section class="sec wrap" id="sync" data-chapter="sync" data-reveal aria-labelledby="sync-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>Chapter 01</span> / Snapshot &amp; Logical Backfill</p>
+        <div class="sec-title-row">
+          <h2 id="sync-h">Streaming <em data-tm="scale.movedRowsLabel">1.16M</em> rows while other tenants kept reading and writing.</h2>
+          <span class="local-badge">PostgreSQL 17.12 · medians of 3 runs</span>
+        </div>
+      </div>
+
+      <div class="sync-layout">
+        <div class="sync-metrics">
+          <div class="m-block">
+            <span class="m-k">Moved tenant</span>
+            <span class="m-v" data-tm="scale.movedRowsLabel">1.16M</span>
+            <span class="m-d">rows moved to a dedicated database</span>
+          </div>
+          <div class="m-block">
+            <span class="m-k">Live workload during move</span>
+            <span class="m-v" data-tm="scale.opsPerSecLabel">5,600 ops/s</span>
+            <span class="m-d">read+write load · medians of 3 runs</span>
+          </div>
+          <div class="m-block">
+            <span class="m-k">Total move time</span>
+            <span class="m-v m-v-long" data-tm="scale.totalMoveLabel">16,368.2 ms</span>
+            <span class="m-d"><span data-tm="scale.totalMoveRangeLabel">[16,036.1–16,428.3]</span> range across 3 runs</span>
+          </div>
+          <div class="m-block">
+            <span class="m-k">Post-release full hash</span>
+            <span class="m-v m-v-long" data-tm="verify.hashTimeLabel">13,929.7 ms</span>
+            <span class="m-d">passed, 0 orphans · median of 3 runs</span>
+          </div>
+        </div>
+
+        <div class="schema-panel" aria-labelledby="schema-h">
+          <div class="schema-head">
+            <span id="schema-h">10 linked SaaS/fintech tables · copied parent tables first</span>
+            <span class="schema-sub">PG 17.12 · logical replication</span>
+          </div>
+          <ol class="schema-rows" id="schema-rows">
+            <li class="s-row is-done"><span class="s-n">01</span><span class="s-t">organizations</span><span class="s-k">org_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">02</span><span class="s-t">users</span><span class="s-k">user_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">03</span><span class="s-t">accounts</span><span class="s-k">account_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">04</span><span class="s-t">subscriptions</span><span class="s-k">sub_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">05</span><span class="s-t">invoices</span><span class="s-k">invoice_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">06</span><span class="s-t">invoice_lines</span><span class="s-k">line_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">07</span><span class="s-t">payments</span><span class="s-k">payment_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">08</span><span class="s-t">refunds</span><span class="s-k">refund_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">09</span><span class="s-t">ledger_entries</span><span class="s-k">entry_id</span><span class="s-bar"><i></i></span></li>
+            <li class="s-row is-done"><span class="s-n">10</span><span class="s-t">audit_events</span><span class="s-k">event_id (bigserial)</span><span class="s-bar"><i></i></span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02 · INTERACTIVE CUTOVER CONSOLE -->
+    <section class="sec wrap" id="cutover" data-chapter="cutover" data-reveal aria-labelledby="cutover-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>Chapter 02</span> / The Cutover Moment</p>
+        <h2 id="cutover-h">One tenant's writes paused for <em data-tm="cutover.pauseLabel">68.26 ms</em>. Other tenants kept writing.</h2>
+        <p class="sec-note">A lock inside the database pauses writes for the moving tenant only. During this pause, <code>tenantmove</code> copies the last recorded changes, updates ID counters, takes a consistent snapshot of the target, switches traffic to it, and releases the lock. Rows are not counted during the pause, and a configurable time limit caps how long it lasts.</p>
+      </div>
+
+      <div class="cutover-console" id="cutover-console">
+        <div class="cc-top">
+          <div class="cc-clock-wrap">
+            <span class="cc-label">WRITE-PAUSE TIMER (MOVING TENANT ONLY)</span>
+            <div class="cc-clock" id="cc-clock" aria-live="polite">
+              <span class="cc-ms" id="cc-ms" data-tm="cutover.pauseValueLabel">68.26</span><span class="cc-unit">ms</span>
+            </div>
+            <span class="range cc-range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span> range across 3 runs · median shown</span>
+            <span class="cc-state" id="cc-state">LOCK RELEASED · ROUTING ON TARGET · 0 FAILED QUERIES</span>
+          </div>
+          <div class="cc-actions">
+            <button type="button" class="btn btn-primary magnetic" id="replay-cutover">
+              <span class="btn-label">Replay cutover</span>
+              <span class="btn-arrow" aria-hidden="true">↻</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cc-lanes" aria-label="Traffic lanes during cutover">
+          <div class="cc-lane" id="lane-moved">
+            <div class="cc-lane-meta">
+              <span class="lane-name">moved tenant <span class="lane-role">(1.16M rows)</span></span>
+              <span class="lane-status" id="lane-moved-status">TARGET ACTIVE · 0 FAILED QUERIES</span>
+            </div>
+            <div class="cc-track">
+              <div class="cc-seg cc-seg-src" style="width: 36%"><span>Original DB writes</span></div>
+              <div class="cc-seg cc-seg-fence" id="cc-fence-bar" style="width: 20%"><span><b data-tm="cutover.pauseLabel">68.26 ms</b></span></div>
+              <div class="cc-seg cc-seg-dst" style="width: 44%"><span class="dst-full">New DB writes resumed</span><span class="dst-short">New DB</span></div>
+              <div class="cc-playhead" id="cc-playhead" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="cc-lane" id="lane-others">
+            <div class="cc-lane-meta">
+              <span class="lane-name">other tenants <span class="lane-role">(48 conns · 5,600 ops/s shared load)</span></span>
+              <span class="lane-status lane-status-ok" id="lane-others-status">KEPT READING &amp; WRITING ON ORIGINAL DB</span>
+            </div>
+            <div class="cc-track cc-track-ok">
+              <div class="cc-seg cc-seg-steady" style="width: 100%"><span>kept writing · <span data-tm="cutover.otherFailedQueriesLabel">0</span> failed queries · 0.5 s post-release p99 <span data-tm="cutover.otherP99Label">2.95 ms</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cc-scrub-row">
+          <label class="cc-scrub-label" for="cc-scrub">Scrub cutover timeline</label>
+          <input type="range" id="cc-scrub" class="cc-scrub" min="0" max="100" value="100" aria-label="Scrub cutover timeline from 0 to 100 percent">
+          <span class="cc-scrub-phase" id="cc-scrub-phase">t+68.26 ms · Released</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03 · HEAD-TO-HEAD BENCHMARKS & SCALE -->
+    <section class="sec wrap" id="benchmarks" data-chapter="benchmarks" data-reveal aria-labelledby="bench-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>Chapter 03</span> / Benchmarks &amp; Tenant Size</p>
+        <h2 id="bench-h">Head-to-head comparison on PostgreSQL 17.12.</h2>
+      </div>
+
+      <div class="bench-grid" aria-label="Head-to-head benchmark comparison">
+        <div class="bench-card">
+          <div class="bench-h">
+            <h3>Moved tenant write pause</h3>
+            <span>Lower is better · logarithmic scale · medians of 3 runs</span>
+          </div>
+          <div class="bars">
+            <div class="bar-row is-win">
+              <div class="bar-meta"><span><b>tenantmove</b> (moved tenant only)</span><b data-tm="cutover.pauseLabel">68.26 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-accent" data-bar-pct="43.69" style="--pct: 43.69%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>LokaDB<sup class="fn">¹</sup> (all-tenant switch)</span><b data-tm="cutover.lokadbSwitchLabel">1,336 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="74.47" style="--pct: 74.47%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Offline move</span><b data-tm="cutover.offlineLabel">15,768.0 ms</b></div>
+              <div class="bar-track"><div class="bar-fill bar-muted" data-bar-pct="100.00" style="--pct: 100.00%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-card">
+          <div class="bench-h">
+            <h3>Collateral impact on live traffic</h3>
+            <span>PG 17.12 · <span data-tm="scale.movedRowsLabel">1.16M</span>-row tenant · <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span></span>
+          </div>
+          <dl class="delta-list">
+            <div class="delta-row">
+              <dt>Other tenants write p99, 0.5 s after release</dt>
+              <dd>
+                <span class="delta-win"><b data-tm="cutover.otherP99Label">2.95 ms</b> tenantmove</span>
+                <span class="delta-vs">vs <b data-tm="cutover.lokadbOtherP99Label">14.8 ms</b> LokaDB<sup class="fn">¹</sup></span>
+              </dd>
+            </div>
+            <div class="delta-row">
+              <dt>Failed queries (moved tenant, across 3 runs)</dt>
+              <dd>
+                <span class="delta-win"><b data-tm="cutover.failedQueriesLabel">0</b> tenantmove</span>
+                <span class="delta-vs">vs <b data-tm="cutover.lokadbFailedQueriesLabel">3,938</b> LokaDB<sup class="fn">¹</sup></span>
+              </dd>
+            </div>
+            <div class="delta-row">
+              <dt>Data integrity after cutover</dt>
+              <dd>
+                <span class="delta-win"><b data-tm="verify.hashMatchLabel">Full hash passed</b></span>
+                <span class="delta-vs"><b data-tm="verify.orphanRowsLabel">0 orphans</b></span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <p class="bench-note bench-note-cutover">¹ LokaDB v0.1.19 on the same workload and machine, measured in an earlier run before tenantmove dropped its in-pause row count. The offline baseline above was measured in the same later benchmark run as tenantmove.</p>
+
+      <aside class="size-callout" id="size-callout" aria-labelledby="size-callout-h">
+        <div class="size-intro">
+          <h3 id="size-callout-h">Write pause by tenant size</h3>
+          <p>The moved tenant's writes paused for <span data-tm="cutover.pauseLabel">68.26 ms</span> with <span data-tm="scale.movedRowsLabel">1.16M</span> rows and <span data-tm="larger.pauseLabel">78.17 ms</span> with <span data-tm="larger.rowsLabel">3,016,000</span> rows. Medians of 3 runs at <span data-tm="scale.opsPerSecLabel">5,600 ops/s</span>; no row-count check runs inside the pause.</p>
+        </div>
+        <table class="size-table">
+          <thead><tr><th scope="col">Moved tenant</th><th scope="col">Write pause</th><th scope="col">Other tenants p99, 0.5 s after release</th><th scope="col">Failed queries &amp; verification</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span data-tm="scale.movedRowsLabel">1.16M</span> rows</th>
+              <td data-label="Write pause"><strong><span data-tm="cutover.pauseLabel">68.26 ms</span></strong><small class="range"><span data-tm="cutover.pauseRangeLabel">[9.66–196.31]</span></small></td>
+              <td data-label="Other tenants p99"><span data-tm="cutover.otherP99Label">2.95 ms</span></td>
+              <td data-label="Checks"><span data-tm="verify.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
+            </tr>
+            <tr>
+              <th scope="row"><span data-tm="larger.rowsLabel">3,016,000</span> rows<small class="range"><span data-tm="larger.dbSizeLabel">2,050.8 MB</span> database</small></th>
+              <td data-label="Write pause"><strong><span data-tm="larger.pauseLabel">78.17 ms</span></strong><small class="range"><span data-tm="larger.pauseRangeLabel">[54.85–94.36]</span></small></td>
+              <td data-label="Other tenants p99"><span data-tm="larger.otherP99Label">6.44 ms</span></td>
+              <td data-label="Checks"><span data-tm="larger.failedQueriesLabel">0 failed queries</span><small class="range"><span data-tm="verify.hashMatchLabel">Full hash passed</span>, <span data-tm="verify.orphanRowsLabel">0 orphans</span></small></td>
+            </tr>
+          </tbody>
+        </table>
+      </aside>
+    </section>
+
+    <!-- CHAPTER 04 · ANIMATED 10-TABLE VERIFY RUN -->
+    <section class="sec wrap" id="verify" data-chapter="verify" data-reveal aria-labelledby="verify-h">
+      <div class="sec-h">
+        <p class="sec-n"><span>Chapter 04</span> / Post-Release Verification</p>
+        <h2 id="verify-h">Before purging, hash all 10 tables from the snapshot.</h2>
+        <p class="sec-note">After the pause, <code>tenantmove</code> compares 128-bit checksums of the rows in both databases and checks for rows whose related records are missing, using the consistent snapshot taken during the pause. <code>tablediff</code> is a separate standalone tool for finding differing rows between any two Postgres databases.</p>
+      </div>
+
+      <div class="verify-card verify-card-v2" id="verify-card">
+        <div class="vc-top">
+          <div>
+            <span class="vc-k">ILLUSTRATIVE 10-TABLE CHECKSUM RUN · BENCHMARK SCHEMA</span>
+            <p class="vc-sub">Fresh illustrative 128-bit hex per run · real benchmark result: <b data-tm="verify.hashMatchLabel">Full hash passed</b>, <b data-tm="verify.orphanRowsLabel">0 orphans</b>, <b data-tm="verify.hashTimeLabel">13,929.7 ms</b> median of 3 runs</p>
+          </div>
+          <div class="vc-stamp" id="vc-stamp">
+            <span class="vc-stamp-dot" aria-hidden="true"></span>
+            <span id="vc-stamp-text">VERIFIED · FULL HASH PASSED</span>
+          </div>
+        </div>
+
+        <div class="vrun-overall">
+          <div class="vrun-overall-meta">
+            <span id="vrun-progress-label">10 / 10 tables matched · 0 orphans</span>
+            <span id="vrun-run-id">Run #1 · illustrative digests</span>
+          </div>
+          <div class="vrun-track"><i id="vrun-overall-fill" style="width: 100%"></i></div>
+        </div>
+
+        <div class="vrun-table-wrap">
+          <ol class="vrun-list" id="vrun-list" aria-label="10 benchmark schema tables checksum progress">
+            <li class="vrun-row is-match" data-table="organizations"><span class="vr-name">organizations</span><span class="vr-key">org_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">4a91e0c2…8b3f</code><code class="vr-hash" data-side="dst">4a91e0c2…8b3f</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="users"><span class="vr-name">users</span><span class="vr-key">user_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">7c18b4a9…1e2d</code><code class="vr-hash" data-side="dst">7c18b4a9…1e2d</code><span class="vr-st">MATCH</span></li>
+            <li class="vrun-row is-match" data-table="accounts"><span class="vr-name">accounts</span><span class="vr-key">account_id</span><span class="vr-prog"><i style="width:100%"></i></span><code class="vr-hash" data-side="src">e204f9b7…6a11</code><code class="vr-hash" data-side="dst">e204f9b7…6a11</code><span class="vr-st">MATCH</span></li>

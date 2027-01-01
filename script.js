@@ -1,95 +1,56 @@
-/* Amogh Tyagi · Portfolio — Live Migration Story & Interactions */
+/* Amogh Tyagi — Portfolio Round 2 (motion-v2)
+ * Zero external JS dependencies · 60fps · prefers-reduced-motion safe
+ */
 (function () {
-  document.documentElement.classList.add("js");
+  "use strict";
 
-  var TM = window.TENANTMOVE_DATA || {
-    scale: { movedRowsLabel: "1.16M", opsPerSecLabel: "5,600 ops/s", totalMoveLabel: "16,368.2 ms" },
-    cutover: { pauseMs: 68.26, pauseLabel: "68.26 ms", lokadbSwitchMs: 1336.24, lokadbSwitchLabel: "1,336 ms", offlineMs: 15768, offlineLabel: "15,768.0 ms", otherP99Label: "2.95 ms", lokadbOtherP99Label: "14.8 ms", failedQueriesLabel: "0", lokadbFailedQueriesLabel: "3,938" },
-    verify: { hashMatchLabel: "Full hash passed", orphanRowsLabel: "0 orphans", failedQueriesLabel: "0 failed queries" },
-    tables: [
-      { name: "organizations" }, { name: "users" }, { name: "accounts" }, { name: "subscriptions" },
-      { name: "invoices" }, { name: "invoice_lines" }, { name: "payments" }, { name: "refunds" },
-      { name: "ledger_entries" }, { name: "audit_events" }
-    ]
-  };
+  var D = window.TENANTMOVE_DATA || {};
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+  var root = document.documentElement;
 
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var live = document.getElementById("live");
-  function announce(msg) { if (live) live.textContent = msg; }
+  if (reducedMotion) root.classList.remove("js-motion");
 
-  // 1. Hydrate all [data-tm] bindings from window.TENANTMOVE_DATA
-  function getPath(obj, path) {
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function getByPath(obj, path) {
     return path.split(".").reduce(function (acc, k) { return acc && acc[k] !== undefined ? acc[k] : undefined; }, obj);
   }
-  document.querySelectorAll("[data-tm]").forEach(function (el) {
-    var val = getPath(TM, el.getAttribute("data-tm"));
-    if (val !== undefined) el.textContent = String(val);
+
+  /* ---------- 1. Hydrate real numbers from TENANTMOVE_DATA ---------- */
+  $$("[data-tm]").forEach(function (el) {
+    var val = getByPath(D, el.getAttribute("data-tm"));
+    if (val !== undefined && val !== null) el.textContent = String(val);
   });
 
-  // Logarithmic comparison bars: 1 ms is the baseline, offline move is full width.
-  var barFills = document.querySelectorAll(".bar-fill[data-bar-pct]");
-  if (barFills.length === 3 && TM.cutover && TM.cutover.offlineMs) {
-    var maxMs = TM.cutover.offlineMs;
-    var pcts = [TM.cutover.pauseMs, TM.cutover.lokadbSwitchMs, maxMs].map(function (ms) {
-      return Math.min(100, Math.max(3, Math.log10(Math.max(1, ms)) / Math.log10(maxMs) * 100));
-    });
-    barFills.forEach(function (el, i) { el.style.setProperty("--pct", pcts[i].toFixed(2) + "%"); });
-  }
-
-  function formatPause(ms) {
-    return Number(ms).toFixed(2);
-  }
-  document.querySelectorAll("[data-tm-scale]").forEach(function (el) {
-    var path = el.getAttribute("data-tm-scale");
-    var ms = getPath(TM, path);
-    if (!ms) return;
-    var label = getPath(TM, path.replace("Ms", "Label"));
-    el.style.setProperty("--x", (Math.log10(ms * 1e6) / 11 * 100).toFixed(1) + "%");
-    el.setAttribute("data-v", label);
-    var strong = el.querySelector(".pt-l b");
-    if (strong) strong.textContent = label;
-  });
-
-  // 2. Theme toggle (persisted in localStorage)
-  var themeBtn = document.getElementById("theme-toggle");
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-  function syncThemeUI() {
-    var t = document.documentElement.getAttribute("data-theme") || "light";
+  /* ---------- 2. Theme Toggle ---------- */
+  var themeBtn = $("#theme-toggle");
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("theme", t); } catch (e) {}
     if (themeBtn) themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#0E0E0D" : "#F4F1EA");
+    var meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "dark" ? "#11100E" : "#F4F1EA");
   }
-  syncThemeUI();
   if (themeBtn) {
     themeBtn.addEventListener("click", function () {
-      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      var next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      syncThemeUI();
-      announce("Switched to " + next + " theme");
+      var cur = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      setTheme(cur === "dark" ? "light" : "dark");
     });
   }
 
-  // 3. Smooth in-page navigation WITHOUT adding URL hashes
-  document.querySelectorAll("[data-scroll]").forEach(function (el) {
-    el.addEventListener("click", function (e) {
-      var id = el.getAttribute("data-scroll");
-      var target = document.getElementById(id);
-      if (!target) return;
-      e.preventDefault();
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    });
-  });
-
-  // 4. Copy email
-  var copyBtn = document.getElementById("copy-email");
+  /* ---------- 3. Copy Email ---------- */
+  var copyBtn = $("#copy-email");
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
       var email = copyBtn.getAttribute("data-email") || "amoghtyagi22092005@gmail.com";
-      var label = copyBtn.querySelector(".copy-t");
+      var label = $(".copy-t", copyBtn);
       function done() {
-        if (label) label.textContent = "Copied";
-        announce("Email copied to clipboard");
+        if (label) label.textContent = "Copied!";
+        var live = $("#live");
+        if (live) live.textContent = "Email address copied to clipboard.";
         setTimeout(function () { if (label) label.textContent = "Copy email"; }, 1800);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -100,719 +61,993 @@
     });
   }
 
-  // 5. Scroll progress rail + Active chapter phase pill
-  var railFill = document.getElementById("rail-fill");
-  var phasePill = document.getElementById("phase-pill");
-  var phaseText = document.getElementById("phase-text");
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".jump a[data-scroll]"));
-  var phaseLabels = {
-    hero: "STREAMING",
-    sync: "SYNCING " + TM.scale.movedRowsLabel,
-    cutover: "PAUSED " + TM.cutover.pauseLabel,
-    verify: "HASH MATCH",
-    systems: "GO SYSTEMS",
-    sama: "SAMA EXPERIENCE",
-    issues: "ERRATA",
-    contact: "READY"
-  };
-
-  var scrollTicking = false;
-  function updateScrollRail() {
-    scrollTicking = false;
-    var doc = document.documentElement;
-    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    var p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    if (railFill) railFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  /* ---------- 4. Hash-free Smooth Scroll & Progress Rail ---------- */
+  var wheelSync = null;
+  function smoothScrollToY(targetY) {
+    if (wheelSync) wheelSync(targetY);
+    window.scrollTo({ top: Math.max(0, targetY), behavior: reducedMotion ? "auto" : "smooth" });
   }
-  window.addEventListener("scroll", function () {
-    if (!scrollTicking) {
-      scrollTicking = true;
-      requestAnimationFrame(updateScrollRail);
-    }
-  }, { passive: true });
-  updateScrollRail();
 
-  var chapters = document.querySelectorAll("[data-chapter]");
-  if (chapters.length && "IntersectionObserver" in window) {
-    var chObs = new IntersectionObserver(function (entries) {
+  $$("[data-scroll]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      var id = link.getAttribute("data-scroll");
+      if (!id) return;
+      if (id === "top") {
+        e.preventDefault();
+        smoothScrollToY(0);
+        return;
+      }
+      var target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      var bar = $("#site-bar");
+      var offset = (bar ? bar.offsetHeight : 56) + 8;
+      var y = target.getBoundingClientRect().top + window.scrollY - offset;
+      smoothScrollToY(y);
+    });
+  });
+
+  /* Top reading rail + active nav highlight */
+  var railFill = $("#rail-fill");
+  var navLinks = $$(".jump a[data-scroll]");
+  var chapters = $$("[data-chapter]");
+  function updateRail() {
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var p = clamp(window.scrollY / maxScroll, 0, 1);
+    if (railFill) railFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    if (chapters.length && navLinks.length) {
+      var mid = window.scrollY + window.innerHeight * 0.35;
+      var activeId = chapters[0].id;
+      for (var i = 0; i < chapters.length; i++) {
+        if (chapters[i].offsetTop <= mid) activeId = chapters[i].id;
+      }
+      navLinks.forEach(function (a) {
+        a.classList.toggle("is-active", a.getAttribute("data-scroll") === activeId);
+      });
+    }
+  }
+  window.addEventListener("scroll", updateRail, { passive: true });
+  window.addEventListener("resize", updateRail, { passive: true });
+  updateRail();
+
+  /* ---------- 5. Desktop Inertial Wheel Scroll (native-safe) ---------- */
+  if (!reducedMotion && finePointer) {
+    var wTarget = window.scrollY;
+    var wCurrent = window.scrollY;
+    var wRaf = 0;
+    var wActive = false;
+
+    wheelSync = function (y) {
+      wActive = false;
+      if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
+      wTarget = y;
+      wCurrent = y;
+    };
+
+    function wheelTick() {
+      var diff = wTarget - wCurrent;
+      if (Math.abs(diff) < 0.6) {
+        window.scrollTo(0, Math.round(wTarget));
+        wActive = false;
+        wRaf = 0;
+        return;
+      }
+      wCurrent += diff * 0.14;
+      window.scrollTo(0, wCurrent);
+      wRaf = requestAnimationFrame(wheelTick);
+    }
+
+    window.addEventListener("wheel", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Don't hijack horizontal or inner scrollable elements
+      var el = e.target;
+      while (el && el !== document.body) {
+        var st = getComputedStyle(el);
+        if ((st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight) return;
+        el = el.parentElement;
+      }
+      e.preventDefault();
+      if (!wActive) {
+        wCurrent = window.scrollY;
+        wTarget = window.scrollY;
+        wActive = true;
+      }
+      var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      var delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      wTarget = clamp(wTarget + delta, 0, maxY);
+      if (!wRaf) wRaf = requestAnimationFrame(wheelTick);
+    }, { passive: false });
+
+    // Yield immediately on keyboard/scrollbar/touch
+    ["keydown", "mousedown", "touchstart"].forEach(function (ev) {
+      window.addEventListener(ev, function () {
+        if (wActive) {
+          wActive = false;
+          if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
+        }
+      }, { passive: true });
+    });
+  }
+
+  /* ---------- 6. Split-Text Headline Reveals ---------- */
+  if (!reducedMotion) {
+    $$("[data-split-reveal]").forEach(function (h) {
+      var nodes = Array.prototype.slice.call(h.childNodes);
+      var idx = 0;
+      h.innerHTML = "";
+      nodes.forEach(function (node) {
+        if (node.nodeType === 3) {
+          node.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              h.appendChild(document.createTextNode(part));
+            } else {
+              var outer = document.createElement("span");
+              outer.className = "sr-word";
+              var inner = document.createElement("span");
+              inner.textContent = part;
+              inner.style.transitionDelay = (idx * 38) + "ms";
+              idx++;
+              outer.appendChild(inner);
+              h.appendChild(outer);
+            }
+          });
+        } else if (node.nodeType === 1) {
+          var clone = node.cloneNode(false);
+          node.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              clone.appendChild(document.createTextNode(part));
+            } else {
+              var outer = document.createElement("span");
+              outer.className = "sr-word";
+              var inner = document.createElement("span");
+              inner.textContent = part;
+              inner.style.transitionDelay = (idx * 38) + "ms";
+              idx++;
+              outer.appendChild(inner);
+              clone.appendChild(outer);
+            }
+          });
+          h.appendChild(clone);
+        }
+      });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { h.classList.add("is-in"); });
+      });
+    });
+  }
+
+  /* ---------- 7. Section Clip-Path Reveals & Numeric Count-Ups ---------- */
+  var revealEls = $$("[data-reveal]");
+  if (!reducedMotion && "IntersectionObserver" in window && revealEls.length) {
+    var revIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+    revealEls.forEach(function (el) { revIO.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+  }
+
+  var countEls = $$("[data-count]");
+  if (!reducedMotion && "IntersectionObserver" in window && countEls.length) {
+    var cntIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        var ch = entry.target.getAttribute("data-chapter");
-        if (phasePill && phaseText && phaseLabels[ch]) {
-          phasePill.setAttribute("data-phase", ch);
-          phaseText.textContent = phaseLabels[ch];
+        var el = entry.target;
+        cntIO.unobserve(el);
+        var target = parseFloat(el.getAttribute("data-count"));
+        var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        var suffix = el.getAttribute("data-suffix") || "";
+        var dur = 900;
+        var t0 = performance.now();
+        function step(now) {
+          var p = clamp((now - t0) / dur, 0, 1);
+          var e = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * e).toFixed(dec) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = target.toFixed(dec) + suffix;
         }
-        navLinks.forEach(function (a) {
-          a.classList.toggle("is-current", a.getAttribute("data-scroll") === ch);
-        });
+        requestAnimationFrame(step);
       });
-    }, { rootMargin: "-30% 0px -55% 0px", threshold: 0 });
-    chapters.forEach(function (s) { chObs.observe(s); });
+    }, { threshold: 0.35 });
+    countEls.forEach(function (el) { cntIO.observe(el); });
   }
 
-  // 6. Hero Live Migration Canvas (60fps, DPR <= 2, pauses offscreen & when tab hidden)
-  var canvas = document.getElementById("migration-canvas");
-  var canvasShell = document.getElementById("canvas-shell");
-  var stageStateEl = document.getElementById("stage-state");
-  var stagePauseEl = document.getElementById("stage-pause-live");
-  var packetTip = document.getElementById("packet-tip");
-  var ptTable = document.getElementById("pt-table");
-  var ptMeta = document.getElementById("pt-meta");
-  var phaseBtns = Array.prototype.slice.call(document.querySelectorAll("[data-sim-phase]"));
-
-  var sim = {
-    phase: "sync",       // "sync" | "cutover" | "verify"
-    cutoverT: 0,         // 0..1 during cutover
-    verifyT: 0,          // 0..1 during verify
-    visible: true,
-    rafId: null,
-    lastTime: 0,
-    mouseX: -999,
-    mouseY: -999,
-    hovered: null,
-    packets: [],
-    otherPackets: [],
-    lsn: 0x80001000
-  };
-
-  function setSimPhase(nextPhase) {
-    sim.phase = nextPhase;
-    if (nextPhase === "cutover") {
-      sim.cutoverT = 0;
-      if (stageStateEl) stageStateEl.textContent = "WRITES PAUSED";
-    } else if (nextPhase === "verify") {
-      sim.verifyT = 0;
-      if (stageStateEl) stageStateEl.textContent = "VERIFYING HASH";
-    } else {
-      if (stageStateEl) stageStateEl.textContent = "STREAMING";
-      if (stagePauseEl) stagePauseEl.textContent = TM.cutover.pauseLabel;
-    }
-    phaseBtns.forEach(function (b) {
-      var active = b.getAttribute("data-sim-phase") === nextPhase;
-      b.classList.toggle("is-active", active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    if (reduce) drawCanvasFrame(0);
-  }
-
-  phaseBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setSimPhase(btn.getAttribute("data-sim-phase"));
-    });
-  });
-
-  var heroCutoverBtn = document.getElementById("hero-cutover-btn");
-  if (heroCutoverBtn) {
-    heroCutoverBtn.addEventListener("click", function () {
-      setSimPhase("cutover");
-      announce("Triggered live cutover simulation: " + TM.cutover.pauseLabel + " write pause");
-    });
-  }
-
-  var ctx = canvas ? canvas.getContext("2d") : null;
-  var cw = 520, ch = 310;
-
-  function seedPackets() {
-    sim.packets = [];
-    sim.otherPackets = [];
-    var tables = TM.tables || [{ name: "ledger_entries" }];
-    for (var i = 0; i < 18; i++) {
-      sim.packets.push({
-        t: i / 18,
-        speed: 0.16 + (i % 4) * 0.025,
-        lane: i % 3,
-        table: tables[i % tables.length].name,
-        lsnOffset: i * 0x40,
-        size: 3.2 + (i % 3) * 0.7
+  /* ---------- 8. Magnetic Buttons & Card Spotlight Sheen (Desktop fine pointer) ---------- */
+  if (!reducedMotion && finePointer) {
+    $$(".magnetic").forEach(function (btn) {
+      btn.addEventListener("pointermove", function (e) {
+        var r = btn.getBoundingClientRect();
+        var dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+        var dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
+        btn.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0)";
       });
-    }
-    for (var j = 0; j < 10; j++) {
-      sim.otherPackets.push({
-        t: j / 10,
-        speed: 0.24 + (j % 3) * 0.04,
-        row: j % 2
+      btn.addEventListener("pointerleave", function () {
+        btn.style.transform = "";
       });
-    }
-  }
-  seedPackets();
-
-  function resizeCanvas() {
-    if (!canvas || !canvasShell) return;
-    var rect = canvasShell.getBoundingClientRect();
-    cw = Math.max(280, Math.floor(rect.width));
-    ch = Math.max(220, Math.floor(rect.height));
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.floor(cw * dpr);
-    canvas.height = Math.floor(ch * dpr);
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (reduce) drawCanvasFrame(0);
-  }
-
-  function getPalette() {
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return {
-      bg: dark ? "#0E0E0D" : "#F4F1EA",
-      panel: dark ? "#161614" : "#FAF8F3",
-      panelBorder: dark ? "rgba(242,239,232,0.22)" : "rgba(18,17,15,0.22)",
-      ink: dark ? "#F2EFE8" : "#12110F",
-      muted: dark ? "#989388" : "#58534A",
-      line: dark ? "rgba(242,239,232,0.12)" : "rgba(18,17,15,0.13)",
-      accent: dark ? "#EE5A34" : "#D9441E",
-      accentSoft: dark ? "rgba(238,90,52,0.18)" : "rgba(217,68,30,0.14)",
-      pass: dark ? "#35C47C" : "#1B7A4A",
-      passSoft: dark ? "rgba(53,196,124,0.18)" : "rgba(27,122,74,0.14)",
-      warn: dark ? "#E5A530" : "#9E6208"
-    };
-  }
-
-  function bezierPt(p0x, p0y, c1x, c1y, c2x, c2y, p1x, p1y, t) {
-    var u = 1 - t;
-    var tt = t * t, uu = u * u, uuu = uu * u, ttt = tt * t;
-    return {
-      x: uuu * p0x + 3 * uu * t * c1x + 3 * u * tt * c2x + ttt * p1x,
-      y: uuu * p0y + 3 * uu * t * c1y + 3 * u * tt * c2y + ttt * p1y
-    };
-  }
-
-  function drawCanvasFrame(dt) {
-    if (!ctx) return;
-    var p = getPalette();
-    ctx.clearRect(0, 0, cw, ch);
-
-    var padX = Math.max(14, Math.floor(cw * 0.04));
-    var boxW = Math.min(168, Math.floor(cw * 0.30));
-    var boxH = ch - 46;
-    var boxY = 23;
-    var srcX = padX;
-    var dstX = cw - padX - boxW;
-    var midX = (srcX + boxW + dstX) / 2;
-
-    // Advance phase timers
-    if (!reduce && dt > 0) {
-      if (sim.phase === "cutover") {
-        sim.cutoverT = Math.min(1, sim.cutoverT + dt * 0.38);
-        var msNow = formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs);
-        if (stagePauseEl) stagePauseEl.textContent = msNow + " ms";
-        if (sim.cutoverT >= 0.62 && stageStateEl) {
-          stageStateEl.textContent = "ROUTED TO TARGET";
-        }
-        if (sim.cutoverT >= 1) {
-          setTimeout(function () {
-            if (sim.phase === "cutover") setSimPhase("verify");
-          }, 900);
-        }
-      } else if (sim.phase === "verify") {
-        sim.verifyT = Math.min(1, sim.verifyT + dt * 0.55);
-        if (sim.verifyT >= 1 && stageStateEl) {
-          stageStateEl.textContent = "HASH MATCHED";
-        }
-      }
-    }
-
-    // Draw SOURCE & TARGET database chambers
-    function drawChamber(x, title, sub, rowsLabel, accentHighlight) {
-      ctx.fillStyle = p.panel;
-      ctx.strokeStyle = accentHighlight ? p.pass : p.panelBorder;
-      ctx.lineWidth = accentHighlight ? 1.5 : 1;
-      ctx.fillRect(x, boxY, boxW, boxH);
-      ctx.strokeRect(x + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
-
-      // Header band
-      ctx.fillStyle = p.line;
-      ctx.fillRect(x + 1, boxY + 1, boxW - 2, 26);
-      ctx.fillStyle = p.ink;
-      ctx.font = "600 10.5px 'JetBrains Mono', monospace";
-      ctx.fillText(title, x + 10, boxY + 17, boxW - 14);
-
-      ctx.fillStyle = p.muted;
-      ctx.font = "400 10px 'JetBrains Mono', monospace";
-      ctx.fillText(sub, x + 10, boxY + 42, boxW - 14);
-
-      ctx.fillStyle = p.ink;
-      ctx.font = "600 13px 'JetBrains Mono', monospace";
-      ctx.fillText(rowsLabel, x + 10, boxY + 60, boxW - 14);
-    }
-
-    var isVerified = sim.phase === "verify" && (reduce || sim.verifyT >= 0.95);
-    drawChamber(srcX, "SOURCE · SHARED", "PostgreSQL", "Multi-tenant", false);
-    drawChamber(dstX, "TARGET · DEDICATED", "PostgreSQL", TM.scale.movedRowsLabel + " rows", isVerified);
-
-    // Source tenant blocks inside SOURCE chamber
-    var laneTopY = boxY + 76;
-    var laneH = 44;
-    // tenant_x block
-    ctx.fillStyle = p.accentSoft;
-    ctx.strokeStyle = p.accent;
-    ctx.lineWidth = 1;
-    ctx.fillRect(srcX + 10, laneTopY, boxW - 20, laneH);
-    ctx.strokeRect(srcX + 10.5, laneTopY + 0.5, boxW - 21, laneH - 1);
-    ctx.fillStyle = p.accent;
-    ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText("moving tenant", srcX + 16, laneTopY + 18, boxW - 28);
-    ctx.fillStyle = p.ink;
-    ctx.font = "400 10px 'JetBrains Mono', monospace";
-    ctx.fillText(TM.scale.movedRowsLabel + " rows", srcX + 16, laneTopY + 34, boxW - 28);
-
-    // other tenants block (README: kept reading and writing)
-    var otherY = laneTopY + laneH + 14;
-    var otherH = boxH - (otherY - boxY) - 12;
-    ctx.fillStyle = p.passSoft;
-    ctx.strokeStyle = p.pass;
-    ctx.fillRect(srcX + 10, otherY, boxW - 20, otherH);
-    ctx.strokeRect(srcX + 10.5, otherY + 0.5, boxW - 21, otherH - 1);
-    ctx.fillStyle = p.pass;
-    ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText("other tenants", srcX + 16, otherY + 18, boxW - 28);
-    ctx.fillStyle = p.muted;
-    ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-    ctx.fillText("kept reading & writing", srcX + 16, otherY + 34, boxW - 28);
-
-    // Illustrative local write ticks inside "other tenants"
-    sim.otherPackets.forEach(function (op) {
-      if (!reduce && dt > 0) op.t = (op.t + op.speed * dt) % 1;
-      var ox = srcX + 18 + op.t * (boxW - 36);
-      var oy = otherY + 48 + op.row * 14;
-      if (oy < otherY + otherH - 8) {
-        ctx.fillStyle = p.pass;
-        ctx.fillRect(ox, oy, 8, 3);
-      }
     });
 
-    // Target tenant_x fill progress inside TARGET chamber
-    var fillRatio = sim.phase === "sync" ? 0.84 : 1.0;
-    var dstBlockH = boxH - 88;
-    ctx.fillStyle = isVerified ? p.passSoft : p.accentSoft;
-    ctx.strokeStyle = isVerified ? p.pass : p.accent;
-    ctx.fillRect(dstX + 10, laneTopY, boxW - 20, dstBlockH);
-    ctx.strokeRect(dstX + 10.5, laneTopY + 0.5, boxW - 21, dstBlockH - 1);
-
-    // Subtle row bars inside target
-    var rowCount = 7;
-    for (var r = 0; r < rowCount; r++) {
-      var ry = laneTopY + 38 + r * 16;
-      if (ry > laneTopY + dstBlockH - 14) break;
-      var barW = (boxW - 36) * (r < rowCount * fillRatio ? 1 : 0.45);
-      ctx.fillStyle = isVerified ? p.pass : p.accent;
-      ctx.globalAlpha = 0.24 + (r % 2) * 0.12;
-      ctx.fillRect(dstX + 18, ry, barW, 5);
-      ctx.globalAlpha = 1;
-    }
-    ctx.fillStyle = isVerified ? p.pass : p.accent;
-    ctx.font = "600 10px 'JetBrains Mono', monospace";
-    ctx.fillText(isVerified ? "VERIFIED · MATCH" : "moved tenant", dstX + 16, laneTopY + 18, boxW - 28);
-
-    // Draw 3 Bezier conduits between SOURCE and TARGET
-    var startX = srcX + boxW;
-    var endX = dstX;
-    var laneOffsets = [-18, 0, 18];
-    var baseY = laneTopY + laneH * 0.5;
-    var dstCenterY = laneTopY + dstBlockH * 0.42;
-
-    var isFenced = sim.phase === "cutover" && !reduce && sim.cutoverT < 0.62;
-    laneOffsets.forEach(function (off) {
-      ctx.beginPath();
-      ctx.moveTo(startX, baseY + off * 0.45);
-      ctx.bezierCurveTo(
-        midX - 24, baseY + off * 1.4,
-        midX + 24, dstCenterY + off * 1.4,
-        endX, dstCenterY + off * 0.6
-      );
-      ctx.strokeStyle = isVerified ? p.pass : (isFenced ? p.warn : p.line);
-      ctx.lineWidth = isFenced ? 1.5 : 1.25;
-      ctx.stroke();
+    $$(".pcard").forEach(function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      });
     });
+  }
 
-    // Subtle live WAL stream telemetry in the conduit zone during sync
-    if (sim.phase === "sync") {
-      if (!reduce && dt > 0) sim.lsn = (sim.lsn + Math.round(dt * 420)) >>> 0;
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.fillStyle = p.muted;
-      ctx.font = "600 9.5px 'JetBrains Mono', monospace";
-      var gapW = Math.max(40, endX - startX - 12);
-      if (cw < 480) {
-        ctx.fillText("LIVE LOAD", midX, boxY + 13, gapW);
-        ctx.fillText(TM.scale.opsPerSecLabel, midX, boxY + 26, gapW);
-        ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-        ctx.fillText("illustration", midX, boxY + 39, gapW);
-      } else {
-        ctx.fillText("LIVE LOAD · " + TM.scale.opsPerSecLabel, midX, boxY + 20, gapW);
-        ctx.font = "400 9.5px 'JetBrains Mono', monospace";
-        ctx.fillText("sample log position", midX, boxY + 34, gapW);
-      }
-      ctx.restore();
-    }
+  /* ---------- 9. Scroll-Velocity Stack Marquee ---------- */
+  var marqueeTrack = $("#marquee-track");
+  if (marqueeTrack && !reducedMotion) {
+    var mX = 0;
+    var mVel = 0;
+    var mLastY = window.scrollY;
+    var mHover = false;
+    var mVisible = true;
+    var mRaf = 0;
+    var mLastT = performance.now();
 
-    // Draw advisory-lock fence gate in the middle during cutover
-    if (sim.phase === "cutover") {
-      ctx.save();
-      ctx.strokeStyle = isFenced ? p.accent : p.pass;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(midX, boxY + 34);
-      ctx.lineTo(midX, boxY + boxH - 18);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    marqueeTrack.parentElement.addEventListener("pointerenter", function () { mHover = true; });
+    marqueeTrack.parentElement.addEventListener("pointerleave", function () { mHover = false; });
 
-      // Pill label at top of fence
-      var gateText = isFenced ? "PAUSE · " + formatPause(Math.min(1, sim.cutoverT / 0.62) * TM.cutover.pauseMs) + " ms" : "RELEASED · " + TM.cutover.pauseLabel;
-      ctx.font = "600 10px 'JetBrains Mono', monospace";
-      var tw = ctx.measureText(gateText).width + 14;
-      ctx.fillStyle = isFenced ? p.accent : p.pass;
-      ctx.fillRect(midX - tw / 2, boxY + 8, tw, 20);
-      ctx.fillStyle = "#FAF8F3";
-      ctx.fillText(gateText, midX - tw / 2 + 7, boxY + 21);
-      ctx.restore();
-    }
+    window.addEventListener("scroll", function () {
+      var dy = Math.abs(window.scrollY - mLastY);
+      mLastY = window.scrollY;
+      mVel = Math.min(mVel + dy * 0.14, 18);
+    }, { passive: true });
 
-    // Draw verify scan beam during verify phase
-    if (sim.phase === "verify") {
-      var scanProgress = reduce ? 1 : sim.verifyT;
-      if (scanProgress < 1) {
-        var scanY = boxY + 30 + scanProgress * (boxH - 40);
-        ctx.fillStyle = p.pass;
-        ctx.globalAlpha = 0.25;
-        ctx.fillRect(srcX + 1, scanY - 6, boxW - 2, 12);
-        ctx.fillRect(dstX + 1, scanY - 6, boxW - 2, 12);
-        ctx.globalAlpha = 1;
-        ctx.fillRect(srcX + 1, scanY, boxW - 2, 2);
-        ctx.fillRect(dstX + 1, scanY, boxW - 2, 2);
-      } else {
-        var badge = "CHECKSUMS MATCH";
-        ctx.font = "600 10px 'JetBrains Mono', monospace";
-        var bw = ctx.measureText(badge).width + 16;
-        ctx.fillStyle = p.pass;
-        ctx.fillRect(midX - bw / 2, boxY + 8, bw, 20);
-        ctx.fillStyle = "#FAF8F3";
-        ctx.fillText(badge, midX - bw / 2 + 8, boxY + 21);
-      }
-    }
-
-    // Update & render streaming row packets + hover hit test
-    var closest = null;
-    var closestDist = 28;
-    sim.packets.forEach(function (pkt) {
-      if (!reduce && dt > 0) {
-        if (isFenced) {
-          // Pause packets cleanly behind the advisory lock fence at midX (t ~ 0.45)
-          if (pkt.t < 0.42 || pkt.t > 0.56) {
-            pkt.t = (pkt.t + pkt.speed * 0.45 * dt) % 1;
-          }
-        } else {
-          pkt.t = (pkt.t + pkt.speed * dt) % 1;
+    function marqueeTick(now) {
+      var dt = Math.min((now - mLastT) / 1000, 0.05);
+      mLastT = now;
+      if (!mHover && !document.hidden) {
+        var halfW = marqueeTrack.scrollWidth / 2;
+        if (halfW > 0) {
+          var speed = 44 + mVel * 18;
+          mX -= speed * dt;
+          if (mX <= -halfW) mX += halfW;
+          marqueeTrack.style.transform = "translate3d(" + mX.toFixed(1) + "px,0,0)";
         }
       }
-      var off = laneOffsets[pkt.lane];
-      var pt = bezierPt(
-        startX, baseY + off * 0.45,
-        midX - 24, baseY + off * 1.4,
-        midX + 24, dstCenterY + off * 1.4,
-        endX, dstCenterY + off * 0.6,
-        pkt.t
-      );
-      var dx = pt.x - sim.mouseX;
-      var dy = pt.y - sim.mouseY;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closest = { pkt: pkt, x: pt.x, y: pt.y };
-      }
-
-      // Motion trail along bezier conduit
-      for (var tr = 1; tr <= 3; tr++) {
-        var tt = pkt.t - tr * 0.022;
-        if (tt > 0) {
-          var tpt = bezierPt(
-            startX, baseY + off * 0.45,
-            midX - 24, baseY + off * 1.4,
-            midX + 24, dstCenterY + off * 1.4,
-            endX, dstCenterY + off * 0.6,
-            tt
-          );
-          ctx.beginPath();
-          ctx.arc(tpt.x, tpt.y, Math.max(1.2, pkt.size - tr * 0.65), 0, Math.PI * 2);
-          ctx.fillStyle = isVerified ? p.pass : p.accent;
-          ctx.globalAlpha = 0.34 - tr * 0.09;
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pkt.size, 0, Math.PI * 2);
-      ctx.fillStyle = isVerified ? p.pass : p.accent;
-      ctx.fill();
-    });
-
-    if (closest) {
-      ctx.beginPath();
-      ctx.arc(closest.x, closest.y, closest.pkt.size + 4.5, 0, Math.PI * 2);
-      ctx.strokeStyle = p.ink;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      if (packetTip && ptTable && ptMeta) {
-        packetTip.hidden = false;
-        ptTable.textContent = closest.pkt.table;
-        var lsnHex = (sim.lsn + closest.pkt.lsnOffset).toString(16).toUpperCase();
-        ptMeta.textContent = "simulated row from the moving tenant · sample log position";
-      }
-    } else if (packetTip) {
-      packetTip.hidden = true;
+      mVel *= 0.92;
+      mRaf = mVisible ? requestAnimationFrame(marqueeTick) : 0;
     }
-  }
-
-  function loop(now) {
-    if (!sim.visible || document.hidden || reduce) {
-      sim.rafId = null;
-      return;
-    }
-    var dt = sim.lastTime ? Math.min(0.05, (now - sim.lastTime) / 1000) : 0.016;
-    sim.lastTime = now;
-    drawCanvasFrame(dt);
-    sim.rafId = requestAnimationFrame(loop);
-  }
-
-  function startCanvas() {
-    if (!canvas || reduce) return;
-    if (!sim.rafId && sim.visible && !document.hidden) {
-      sim.lastTime = 0;
-      sim.rafId = requestAnimationFrame(loop);
-    }
-  }
-
-  if (canvas) {
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    canvas.addEventListener("mousemove", function (e) {
-      var r = canvas.getBoundingClientRect();
-      sim.mouseX = e.clientX - r.left;
-      sim.mouseY = e.clientY - r.top;
-      if (reduce) drawCanvasFrame(0);
-    });
-    canvas.addEventListener("mouseleave", function () {
-      sim.mouseX = -999;
-      sim.mouseY = -999;
-      if (packetTip) packetTip.hidden = true;
-      if (reduce) drawCanvasFrame(0);
-    });
 
     if ("IntersectionObserver" in window) {
-      var cObs = new IntersectionObserver(function (entries) {
-        sim.visible = entries[0].isIntersecting;
-        if (sim.visible) startCanvas();
-      }, { threshold: 0.05 });
-      cObs.observe(canvas);
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && sim.visible) startCanvas();
-    });
-    if (typeof MutationObserver !== "undefined") {
-      new MutationObserver(function () {
-        if (reduce || !sim.rafId) drawCanvasFrame(0);
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    }
-    if (reduce) {
-      drawCanvasFrame(0);
-    } else {
-      startCanvas();
-    }
-  }
-
-  // 7. Chapter 01 Schema rows staggered reveal on scroll
-  var schemaRows = Array.prototype.slice.call(document.querySelectorAll("#schema-rows .s-row"));
-  if (schemaRows.length && !reduce && "IntersectionObserver" in window) {
-    schemaRows.forEach(function (r) { r.classList.remove("is-done"); });
-    var sObs = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      sObs.disconnect();
-      schemaRows.forEach(function (r, idx) {
-        setTimeout(function () { r.classList.add("is-done"); }, idx * 55);
+      var mIO = new IntersectionObserver(function (entries) {
+        mVisible = entries[0].isIntersecting;
+        if (mVisible && !mRaf) { mLastT = performance.now(); mRaf = requestAnimationFrame(marqueeTick); }
       });
-    }, { threshold: 0.2 });
-    sObs.observe(document.getElementById("schema-rows"));
-  }
-
-  // 8. Chapter 02 Cutover Console (live ms counter + scrubber + replay)
-  var cc = document.getElementById("cutover-console");
-  var ccMs = document.getElementById("cc-ms");
-  var ccState = document.getElementById("cc-state");
-  var ccPlayhead = document.getElementById("cc-playhead");
-  var ccScrub = document.getElementById("cc-scrub");
-  var ccScrubPhase = document.getElementById("cc-scrub-phase");
-  var laneMovedStatus = document.getElementById("lane-moved-status");
-  var replayCutoverBtn = document.getElementById("replay-cutover");
-  var ccRaf = null;
-
-  function renderCutoverProgress(pct) {
-    var pauseTarget = TM.cutover.pauseMs;
-    if (ccPlayhead) ccPlayhead.style.left = pct + "%";
-    if (ccScrub) ccScrub.value = String(Math.round(pct));
-
-    if (pct < 36) {
-      if (cc) cc.setAttribute("data-state", "syncing");
-      if (ccMs) ccMs.textContent = "0";
-      if (ccState) ccState.textContent = "COPYING CHANGES FROM SOURCE · READY TO PAUSE";
-      if (laneMovedStatus) laneMovedStatus.textContent = "WRITING ON SOURCE · CHANGES BEING COPIED";
-      if (ccScrubPhase) ccScrubPhase.textContent = "Pre-cutover sync";
-    } else if (pct < 56) {
-      var frac = (pct - 36) / 20;
-      var ms = formatPause(frac * pauseTarget);
-      if (cc) cc.setAttribute("data-state", "fenced");
-      if (ccMs) ccMs.textContent = String(ms);
-      if (ccState) ccState.textContent = "MOVING TENANT'S WRITES PAUSED · COPYING FINAL CHANGES";
-      if (laneMovedStatus) laneMovedStatus.textContent = "PAUSED (" + ms + " ms) · OTHERS KEPT WRITING";
-      if (ccScrubPhase) ccScrubPhase.textContent = "t+" + ms + " ms · Fenced";
+      mIO.observe(marqueeTrack.parentElement);
     } else {
-      if (cc) cc.setAttribute("data-state", "released");
-      if (ccMs) ccMs.textContent = formatPause(pauseTarget);
-      if (ccState) ccState.textContent = "LOCK RELEASED · ROUTING ON TARGET · " + TM.verify.failedQueriesLabel.toUpperCase();
-      if (laneMovedStatus) laneMovedStatus.textContent = "TARGET ACTIVE · " + TM.verify.failedQueriesLabel.toUpperCase();
-      if (ccScrubPhase) ccScrubPhase.textContent = "t+" + formatPause(pauseTarget) + " ms · Released";
+      mRaf = requestAnimationFrame(marqueeTick);
     }
   }
 
-  function playCutoverSequence() {
-    if (ccRaf) cancelAnimationFrame(ccRaf);
-    if (reduce) {
-      renderCutoverProgress(100);
-      return;
+  /* ---------- 10. Hero Auto-Cycling Migration Simulation ---------- */
+  var canvas = $("#migration-canvas");
+  var canvasShell = $("#canvas-shell");
+  if (canvas && canvasShell) {
+    var pauseTarget = (D.cutover && D.cutover.pauseMs) || 68.26;
+    var stageStateEl = $("#stage-state");
+    var stageSubEl = $("#stage-sub");
+    var hudModeEl = $("#hud-mode");
+    var hudTimerEl = $("#hud-timer");
+    var tabs = $$(".stage-tab");
+    var heroCutBtn = $("#hero-cutover-btn");
+
+    var STAGES = [
+      { id: "sync", dur: 4600 },
+      { id: "cutover", dur: 5200 },
+      { id: "verify", dur: 4400 }
+    ];
+
+    function setTabUI(stageId, pct) {
+      tabs.forEach(function (btn) {
+        var active = btn.getAttribute("data-stage") === stageId;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        var bar = $(".tab-bar", btn);
+        if (bar) bar.style.transform = "scaleX(" + (active ? clamp(pct, 0, 1).toFixed(3) : "0") + ")";
+      });
     }
-    var start = performance.now();
-    var dur = 2100;
-    function step(now) {
-      var t = Math.min(1, (now - start) / dur);
-      renderCutoverProgress(t * 100);
-      if (t < 1) {
-        ccRaf = requestAnimationFrame(step);
-      } else {
-        ccRaf = null;
+
+    if (reducedMotion) {
+      // Static resolved state
+      if (stageStateEl) stageStateEl.textContent = "VERIFIED · " + pauseTarget.toFixed(2) + " ms";
+      if (hudModeEl) hudModeEl.textContent = "STATIC";
+      if (hudTimerEl) hudTimerEl.textContent = pauseTarget.toFixed(2) + " ms";
+      setTabUI("verify", 1);
+      canvasShell.classList.add("is-static");
+    } else {
+      canvasShell.classList.add("is-live");
+      var ctx = canvas.getContext("2d");
+      var cW = 540, cH = 260, dpr = 1;
+      var stageIdx = 0;
+      var stageStart = performance.now();
+      var autoMode = true;
+      var idleTimer = null;
+      var inView = true;
+      var rafId = 0;
+      var lastT = performance.now();
+      var ptr = { x: -999, y: -999, on: false };
+
+      // Row packets (moving tenant = orange, other tenants = green)
+      var movedPkts = Array.from({ length: 22 }, function (_, i) {
+        return { t: i / 22, lane: (i % 3) - 1, speed: 0.24 + (i % 5) * 0.035, sz: 2.6 + (i % 3) * 0.6 };
+      });
+      var otherPkts = Array.from({ length: 14 }, function (_, i) {
+        return { t: i / 14, lane: (i % 2) ? 1 : -1, speed: 0.34 + (i % 4) * 0.03 };
+      });
+
+      function resizeCanvas() {
+        var r = canvasShell.getBoundingClientRect();
+        cW = Math.max(260, Math.round(r.width));
+        cH = Math.max(220, Math.round(r.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cW * dpr);
+        canvas.height = Math.round(cH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-    }
-    ccRaf = requestAnimationFrame(step);
-  }
+      resizeCanvas();
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resizeCanvas).observe(canvasShell);
+      } else {
+        window.addEventListener("resize", resizeCanvas, { passive: true });
+      }
 
-  if (ccScrub) {
-    ccScrub.addEventListener("input", function () {
-      if (ccRaf) { cancelAnimationFrame(ccRaf); ccRaf = null; }
-      renderCutoverProgress(Number(ccScrub.value));
-    });
-  }
-  if (replayCutoverBtn) {
-    replayCutoverBtn.addEventListener("click", function () {
-      playCutoverSequence();
-      announce("Replaying cutover timeline: " + TM.cutover.pauseLabel + " pause");
-    });
-  }
-  if (cc && !reduce && "IntersectionObserver" in window) {
-    var ccObs = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      ccObs.disconnect();
-      playCutoverSequence();
-    }, { threshold: 0.35 });
-    ccObs.observe(cc);
-  } else {
-    renderCutoverProgress(100);
-  }
+      if (finePointer) {
+        canvasShell.addEventListener("pointermove", function (e) {
+          var r = canvasShell.getBoundingClientRect();
+          ptr.x = e.clientX - r.left;
+          ptr.y = e.clientY - r.top;
+          ptr.on = true;
+        });
+        canvasShell.addEventListener("pointerleave", function () { ptr.on = false; });
+      }
 
-  // 9. Chapter 03 Hash Match Verification Scramble Finale
-  var verifyCard = document.getElementById("verify-card");
-  var hashSrc = document.getElementById("hash-src");
-  var hashDst = document.getElementById("hash-dst");
-  var vcStamp = document.getElementById("vc-stamp");
-  var vcStampText = document.getElementById("vc-stamp-text");
-  var replayVerifyBtn = document.getElementById("replay-verify");
-  var FINAL_HASH = "9f4c81e2 3a07d5b1 6c2e940a d18f3b74";
-  var HEX = "0123456789abcdef";
-  var hashTimer = null;
-
-  function runHashCheck() {
-    if (hashTimer) clearInterval(hashTimer);
-    if (reduce || !hashSrc || !hashDst) {
-      if (hashSrc) hashSrc.textContent = FINAL_HASH;
-      if (hashDst) hashDst.textContent = FINAL_HASH;
-      return;
-    }
-    var step = 0;
-    var total = FINAL_HASH.length;
-    if (vcStamp) vcStamp.classList.add("is-scanning");
-    if (vcStampText) vcStampText.textContent = "COMPUTING 128-BIT CHECKSUMS…";
-
-    hashTimer = setInterval(function () {
-      step += 2;
-      var sOut = "", dOut = "";
-      for (var i = 0; i < total; i++) {
-        if (FINAL_HASH[i] === " ") { sOut += " "; dOut += " "; continue; }
-        if (i < step) {
-          sOut += FINAL_HASH[i];
-          dOut += FINAL_HASH[i];
-        } else {
-          sOut += HEX[(i * 7 + step) % 16];
-          dOut += HEX[(i * 11 + step + 3) % 16];
+      function enterStage(idx, isManual) {
+        stageIdx = idx;
+        stageStart = performance.now();
+        if (isManual) {
+          autoMode = false;
+          if (hudModeEl) hudModeEl.textContent = "MANUAL";
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(function () {
+            autoMode = true;
+            stageStart = performance.now();
+            if (hudModeEl) hudModeEl.textContent = "AUTO-CYCLE";
+          }, 8000);
         }
       }
-      hashSrc.textContent = sOut;
-      hashDst.textContent = dOut;
-      if (step >= total) {
-        clearInterval(hashTimer);
-        hashTimer = null;
-        hashSrc.textContent = FINAL_HASH;
-        hashDst.textContent = FINAL_HASH;
-        if (vcStamp) vcStamp.classList.remove("is-scanning");
-        if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
+
+      tabs.forEach(function (btn, i) {
+        btn.addEventListener("click", function () { enterStage(i, true); });
+      });
+      if (heroCutBtn) {
+        heroCutBtn.addEventListener("click", function () {
+          enterStage(1, true);
+          var heroEl = $("#hero");
+          if (heroEl && window.scrollY > heroEl.offsetHeight * 0.6) smoothScrollToY(0);
+        });
       }
-    }, 38);
+
+      function palette() {
+        var dark = root.getAttribute("data-theme") === "dark";
+        return {
+          bg: dark ? "#161513" : "#ECE7DC",
+          grid: dark ? "rgba(255,255,255,0.045)" : "rgba(20,20,18,0.055)",
+          nodeBg: dark ? "#1F1D1A" : "#FAF8F3",
+          nodeBorder: dark ? "rgba(255,255,255,0.14)" : "rgba(20,20,18,0.16)",
+          ink: dark ? "#F2EEE6" : "#181715",
+          muted: dark ? "#A59E92" : "#645E54",
+          accent: "#D9441E",
+          accentSoft: dark ? "rgba(217,68,30,0.22)" : "rgba(217,68,30,0.15)",
+          ok: dark ? "#38B27A" : "#1C7C54",
+          okSoft: dark ? "rgba(56,178,122,0.22)" : "rgba(28,124,84,0.14)"
+        };
+      }
+
+      function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+      }
+
+      function drawFrame(now) {
+        var dt = Math.min((now - lastT) / 1000, 0.05);
+        lastT = now;
+
+        var st = STAGES[stageIdx];
+        var elapsed = now - stageStart;
+        var prog = clamp(elapsed / st.dur, 0, 1);
+
+        if (autoMode && elapsed >= st.dur) {
+          stageIdx = (stageIdx + 1) % STAGES.length;
+          stageStart = now;
+          st = STAGES[stageIdx];
+          prog = 0;
+        }
+
+        setTabUI(st.id, autoMode ? prog : 1);
+
+        var pal = palette();
+        ctx.clearRect(0, 0, cW, cH);
+
+        // Subtle grid
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        for (var gx = 24; gx < cW; gx += 28) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cH); ctx.stroke();
+        }
+        for (var gy = 24; gy < cH; gy += 28) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cW, gy); ctx.stroke();
+        }
+
+        var pad = cW < 360 ? 12 : 20;
+        var nodeW = clamp(cW * 0.25, 86, 126);
+        var nodeH = 74;
+        var srcX = pad;
+        var dstX = cW - pad - nodeW;
+        var topY = cH * 0.34 - nodeH / 2;
+        var pipeX1 = srcX + nodeW;
+        var pipeX2 = dstX;
+        var pipeY = topY + nodeH * 0.5;
+        var otherY = cH * 0.78;
+
+        // Cutover phase sub-states: 0..0.20 pre-lock, 0.20..0.58 write pause (0->68.26ms), 0.58..1.0 routing flipped & resumed
+        var cutPaused = st.id === "cutover" && prog >= 0.18 && prog < 0.56;
+        var cutFlipped = (st.id === "cutover" && prog >= 0.56) || st.id === "verify";
+        var cutTimerMs = 0;
+        if (st.id === "sync") {
+          cutTimerMs = 0;
+          if (stageStateEl) stageStateEl.textContent = "STREAMING · 5,600 ops/s";
+          if (stageSubEl) stageSubEl.textContent = "Logical backfill · 1.16M rows across 10 tables";
+          if (hudTimerEl) hudTimerEl.textContent = "SYNC " + Math.round(prog * 100) + "%";
+        } else if (st.id === "cutover") {
+          if (prog < 0.18) {
+            cutTimerMs = 0;
+            if (stageStateEl) stageStateEl.textContent = "DRAINING FINAL CHANGES";
+            if (stageSubEl) stageSubEl.textContent = "Preparing targeted write lock on moved tenant";
+            if (hudTimerEl) hudTimerEl.textContent = "0.00 ms";
+          } else if (prog < 0.56) {
+            var pPause = (prog - 0.18) / 0.38;
+            cutTimerMs = pauseTarget * (1 - Math.pow(1 - pPause, 2));
+            if (stageStateEl) stageStateEl.textContent = "WRITES PAUSED · " + cutTimerMs.toFixed(2) + " ms";
+            if (stageSubEl) stageSubEl.textContent = "Moving tenant locked · other tenants still writing";
+            if (hudTimerEl) hudTimerEl.textContent = cutTimerMs.toFixed(2) + " ms";
+          } else {
+            cutTimerMs = pauseTarget;
+            if (stageStateEl) stageStateEl.textContent = "ROUTING ON TARGET · 68.26 ms";
+            if (stageSubEl) stageSubEl.textContent = "Lock released · 0 failed queries · 2.95 ms other p99";
+            if (hudTimerEl) hudTimerEl.textContent = pauseTarget.toFixed(2) + " ms";
+          }
+        } else {
+          cutTimerMs = pauseTarget;
+          var vPct = Math.round(clamp(prog / 0.65, 0, 1) * 100);
+          if (stageStateEl) stageStateEl.textContent = prog < 0.65 ? "HASHING 10 TABLES · " + vPct + "%" : "VERIFIED · FULL HASH PASSED";
+          if (stageSubEl) stageSubEl.textContent = prog < 0.65 ? "128-bit snapshot checksums comparing source & target" : "Full hash passed · 0 orphans · 0 failed queries";
+          if (hudTimerEl) hudTimerEl.textContent = prog < 0.65 ? "VERIFY " + vPct + "%" : "0 ORPHANS";
+        }
+
+        // Main migration pipe
+        ctx.strokeStyle = cutPaused ? pal.accent : (cutFlipped ? pal.ok : pal.nodeBorder);
+        ctx.lineWidth = cutPaused ? 2.5 : 1.5;
+        ctx.setLineDash(cutPaused ? [5, 5] : []);
+        ctx.beginPath();
+        ctx.moveTo(pipeX1, pipeY);
+        ctx.lineTo(pipeX2, pipeY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Other tenants steady lane
+        ctx.strokeStyle = pal.okSoft;
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pad + 6, otherY);
+        ctx.lineTo(cW - pad - 6, otherY);
+        ctx.stroke();
+        ctx.lineCap = "butt";
+
+        // Update & draw other tenants packets (NEVER pause!)
+        ctx.fillStyle = pal.ok;
+        for (var j = 0; j < otherPkts.length; j++) {
+          var op = otherPkts[j];
+          op.t = (op.t + op.speed * dt) % 1;
+          var ox = lerp(pad + 12, cW - pad - 12, op.t);
+          var oy = otherY + op.lane * 2.5;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+        ctx.fillStyle = pal.ok;
+        ctx.textAlign = "left";
+        ctx.fillText("OTHER TENANTS · 2.95 ms p99 · 0 FAILED", pad + 4, otherY - 13);
+
+        // Update & draw moved-tenant packets
+        for (var i = 0; i < movedPkts.length; i++) {
+          var mp = movedPkts[i];
+          var speedMult = cutPaused ? 0.04 : (st.id === "verify" ? 0.35 : 1);
+          mp.t = (mp.t + mp.speed * speedMult * dt) % 1;
+          var px = lerp(pipeX1 + 6, pipeX2 - 6, mp.t);
+          var py = pipeY + mp.lane * 11 + Math.sin(now * 0.004 + i) * 2.5;
+
+          // Pointer field deflection
+          if (ptr.on) {
+            var ddx = px - ptr.x;
+            var ddy = py - ptr.y;
+            var dist = Math.hypot(ddx, ddy);
+            if (dist < 76 && dist > 1) {
+              var push = (1 - dist / 76) * 14;
+              px += (ddx / dist) * push;
+              py += (ddy / dist) * push;
+            }
+          }
+
+          ctx.fillStyle = st.id === "verify" ? pal.ok : (cutFlipped ? pal.ok : pal.accent);
+          ctx.globalAlpha = cutPaused ? 0.45 : 0.92;
+          ctx.beginPath();
+          ctx.arc(px, py, mp.sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Cutover lock barrier pulse
+        if (cutPaused) {
+          var midX = (pipeX1 + pipeX2) * 0.5;
+          var pulse = 0.5 + 0.5 * Math.sin(now * 0.014);
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(midX, pipeY - 26);
+          ctx.lineTo(midX, pipeY + 26);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.accentSoft;
+          ctx.beginPath();
+          ctx.arc(midX, pipeY, 18 + pulse * 8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = pal.accent;
+          ctx.font = "600 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("LOCK · " + cutTimerMs.toFixed(2) + " ms", midX, pipeY - 32);
+        } else if (st.id === "cutover" && cutFlipped) {
+          var midX2 = (pipeX1 + pipeX2) * 0.5;
+          ctx.fillStyle = pal.ok;
+          ctx.font = "600 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("ROUTING → TARGET · 68.26 ms", midX2, pipeY - 22);
+        } else if (st.id === "verify") {
+          var scanP = clamp(prog / 0.65, 0, 1);
+          var scanY = lerp(topY + 4, topY + nodeH - 4, scanP);
+          ctx.strokeStyle = pal.ok;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(srcX + 4, scanY); ctx.lineTo(srcX + nodeW - 4, scanY);
+          ctx.moveTo(dstX + 4, scanY); ctx.lineTo(dstX + nodeW - 4, scanY);
+          ctx.stroke();
+
+          var midX3 = (pipeX1 + pipeX2) * 0.5;
+          ctx.fillStyle = pal.ok;
+          ctx.font = "600 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(prog < 0.65 ? "128-BIT HASH CHECK" : "FULL HASH PASSED ✓", midX3, pipeY - 22);
+        }
+
+        // Source & Target DB nodes
+        function drawNode(x, tag, title, sub, highlight) {
+          drawRoundRect(x, topY, nodeW, nodeH, 6);
+          ctx.fillStyle = pal.nodeBg;
+          ctx.fill();
+          ctx.strokeStyle = highlight || pal.nodeBorder;
+          ctx.lineWidth = highlight ? 1.8 : 1.1;
+          ctx.stroke();
+
+          ctx.textAlign = "left";
+          ctx.font = "600 9px 'JetBrains Mono', monospace";
+          ctx.fillStyle = highlight || pal.muted;
+          ctx.fillText(tag, x + 10, topY + 20);
+
+          ctx.font = "600 13px 'Inter', sans-serif";
+          ctx.fillStyle = pal.ink;
+          ctx.fillText(title, x + 10, topY + 42);
+
+          ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(sub, x + 10, topY + 60);
+        }
+
+        drawNode(srcX, "SOURCE · SHARED", "Multi-tenant", cutFlipped ? "others active" : "1.16M + others", cutPaused ? pal.accent : null);
+        drawNode(dstX, "TARGET · NEW", "Dedicated DB", st.id === "verify" ? "hash matched" : (cutFlipped ? "writes live" : "backfilling"), (cutFlipped || st.id === "verify") ? pal.ok : null);
+
+        // Subtle pointer reticle on desktop
+        if (ptr.on) {
+          ctx.strokeStyle = pal.accentSoft;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        rafId = (inView && !document.hidden) ? requestAnimationFrame(drawFrame) : 0;
+      }
+
+      function startHeroLoop() {
+        if (!rafId && inView && !document.hidden) {
+          lastT = performance.now();
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          inView = entries[0].isIntersecting;
+          if (inView) startHeroLoop();
+          else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        }, { threshold: 0.05 }).observe(canvasShell);
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && inView) startHeroLoop();
+        else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      });
+
+      startHeroLoop();
+    }
   }
 
-  if (replayVerifyBtn) {
-    replayVerifyBtn.addEventListener("click", function () {
-      runHashCheck();
-      announce("Re-running 128-bit checksum verification");
-    });
-  }
-  if (verifyCard && !reduce && "IntersectionObserver" in window) {
-    var vObs = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      vObs.disconnect();
-      runHashCheck();
-    }, { threshold: 0.35 });
-    vObs.observe(verifyCard);
-  }
+  /* ---------- 11. Pinned Scroll-Scrubbed Story (#story) ---------- */
+  var storyTrack = $("#story");
+  if (storyTrack) {
+    var beatCards = $$("[data-beat-card]", storyTrack);
+    var beatPanels = $$("[data-beat-panel]", storyTrack);
+    var beatPills = $$(".story-pill", storyTrack);
+    var storyProgFill = $("#story-prog-fill");
+    var svTables = $$("#sv-tables .sv-t i");
+    var svStreamPct = $("#sv-stream-pct");
+    var svCutMs = $("#sv-cut-ms");
+    var svCutBadge = $("#sv-cut-badge");
+    var svLaneState = $("#sv-lane-state");
+    var svPlayhead = $("#sv-playhead");
+    var svBars = $$(".sv-bar-t i", storyTrack);
+    var pauseVal = (D.cutover && D.cutover.pauseMs) || 68.26;
+    var activeBeat = -1;
 
-  // 10. Errata filter chips
-  var chips = document.querySelectorAll(".err-tools .chip");
-  var errs = document.querySelectorAll(".err-list .err");
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      var filter = chip.getAttribute("data-filter");
-      chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
-      errs.forEach(function (item) {
-        var st = item.getAttribute("data-state");
-        item.hidden = filter !== "all" && st !== filter;
+    function setStoryBeat(idx) {
+      if (idx === activeBeat) return;
+      activeBeat = idx;
+      beatCards.forEach(function (el, i) { el.classList.toggle("is-active", i === idx); });
+      beatPanels.forEach(function (el, i) { el.classList.toggle("is-active", i === idx); });
+      beatPills.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === idx);
+        el.setAttribute("aria-selected", i === idx ? "true" : "false");
+      });
+    }
+
+    function applyStoryProgress(p) {
+      if (storyProgFill) storyProgFill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+
+      var idx = p < 0.27 ? 0 : (p < 0.58 ? 1 : (p < 0.80 ? 2 : 3));
+      setStoryBeat(idx);
+
+      // Beat 0: scrub 10 tables fill
+      var b0 = clamp(p / 0.25, 0, 1);
+      if (svStreamPct) svStreamPct.textContent = Math.round(b0 * 100) + "%";
+      svTables.forEach(function (bar, i) {
+        var tP = clamp((b0 * 10 - i * 0.72) / 2.2, 0, 1);
+        bar.style.transform = "scaleX(" + tP.toFixed(3) + ")";
+      });
+
+      // Beat 1: scrub cutover timer & playhead
+      var b1 = clamp((p - 0.27) / 0.30, 0, 1);
+      var playP = b1;
+      if (svPlayhead) svPlayhead.style.left = (playP * 100).toFixed(1) + "%";
+      if (b1 < 0.34) {
+        if (svCutMs) svCutMs.textContent = "0.00";
+        if (svCutBadge) { svCutBadge.textContent = "SOURCE ACTIVE"; svCutBadge.className = "sv-badge"; }
+        if (svLaneState) svLaneState.textContent = "Writing to original DB";
+      } else if (b1 < 0.62) {
+        var fp = (b1 - 0.34) / 0.28;
+        if (svCutMs) svCutMs.textContent = (pauseVal * fp).toFixed(2);
+        if (svCutBadge) { svCutBadge.textContent = "LOCKED · PAUSING"; svCutBadge.className = "sv-badge is-warn"; }
+        if (svLaneState) svLaneState.textContent = "Moved tenant paused · draining";
+      } else {
+        if (svCutMs) svCutMs.textContent = pauseVal.toFixed(2);
+        if (svCutBadge) { svCutBadge.textContent = "LOCK RELEASED"; svCutBadge.className = "sv-badge sv-badge-ok"; }
+        if (svLaneState) svLaneState.textContent = "Target active · 0 failed";
+      }
+
+      // Beat 2: scrub comparison bars
+      var b2 = clamp((p - 0.56) / 0.16, 0, 1);
+      svBars.forEach(function (bar) {
+        bar.style.transform = "scaleX(" + (0.15 + 0.85 * b2).toFixed(3) + ")";
+      });
+    }
+
+    var storyDue = 0;
+    function onStoryScroll() {
+      if (reducedMotion || window.innerWidth <= 860) {
+        if (activeBeat < 0) { applyStoryProgress(1); setStoryBeat(0); }
+        return;
+      }
+      var rect = storyTrack.getBoundingClientRect();
+      var stickyH = window.innerHeight - 57;
+      var travel = Math.max(1, storyTrack.offsetHeight - stickyH);
+      var p = clamp((-rect.top + 57) / travel, 0, 1);
+      applyStoryProgress(p);
+    }
+
+    function reqStoryScroll() {
+      if (!storyDue) {
+        storyDue = requestAnimationFrame(function () { storyDue = 0; onStoryScroll(); });
+      }
+    }
+
+    beatPills.forEach(function (pill, i) {
+      pill.addEventListener("click", function () {
+        if (reducedMotion || window.innerWidth <= 860) {
+          setStoryBeat(i);
+          return;
+        }
+        var targets = [0.08, 0.42, 0.68, 0.94];
+        var stickyH = window.innerHeight - 57;
+        var travel = Math.max(1, storyTrack.offsetHeight - stickyH);
+        var topY = storyTrack.offsetTop - 57 + travel * targets[i];
+        smoothScrollToY(topY);
       });
     });
-  });
 
-  // 11. Latency scale needle readout
-  var plot = document.querySelector(".scale-plot");
-  if (plot) {
-    var pts = plot.querySelectorAll(".pt");
-    var needle = plot.querySelector(".needle");
-    var roV = document.getElementById("scale-readout");
-    var roD = document.getElementById("scale-readout-d");
-    function showPt(pt) {
-      pts.forEach(function (x) { x.classList.toggle("is-active", x === pt); });
-      if (needle) {
-        needle.style.left = pt.style.getPropertyValue("--x");
-        needle.classList.add("is-on");
-      }
-      if (roV) roV.textContent = pt.getAttribute("data-v") || "";
-      if (roD) roD.textContent = pt.getAttribute("data-d") || "";
+    window.addEventListener("scroll", reqStoryScroll, { passive: true });
+    window.addEventListener("resize", reqStoryScroll, { passive: true });
+    if (reducedMotion || window.innerWidth <= 860) {
+      applyStoryProgress(1);
+      setStoryBeat(0);
+    } else {
+      onStoryScroll();
     }
-    pts.forEach(function (pt) {
-      pt.addEventListener("mouseenter", function () { showPt(pt); });
-      pt.addEventListener("focus", function () { showPt(pt); });
+  }
+
+  /* ---------- 12. Cutover Console (/tenantmove/) ---------- */
+  var ccConsole = $("#cutover-console");
+  if (ccConsole) {
+    var ccMs = $("#cc-ms");
+    var ccState = $("#cc-state");
+    var ccMoved = $("#lane-moved-status");
+    var ccPlayhead = $("#cc-playhead");
+    var ccScrub = $("#cc-scrub");
+    var ccPhase = $("#cc-scrub-phase");
+    var ccReplay = $("#replay-cutover");
+    var pauseMs = (D.cutover && D.cutover.pauseMs) || 68.26;
+    var ccRaf = 0;
+
+    function renderCutover(pct) {
+      var p = clamp(pct, 0, 100);
+      if (ccScrub) ccScrub.value = String(Math.round(p));
+      if (ccPlayhead) ccPlayhead.style.left = p + "%";
+      if (p < 36) {
+        if (ccMs) ccMs.textContent = "0.00";
+        if (ccState) ccState.textContent = "PRE-CUTOVER · STREAMING TO TARGET";
+        if (ccMoved) ccMoved.textContent = "ORIGINAL DB ACTIVE";
+        if (ccPhase) ccPhase.textContent = "t-0 ms · Backfill tail";
+      } else if (p < 56) {
+        var frac = (p - 36) / 20;
+        var ms = (pauseMs * frac).toFixed(2);
+        if (ccMs) ccMs.textContent = ms;
+        if (ccState) ccState.textContent = "WRITE LOCK HELD · DRAINING & FLIPPING";
+        if (ccMoved) ccMoved.textContent = "WRITES PAUSED (" + ms + " ms)";
+        if (ccPhase) ccPhase.textContent = "t+" + ms + " ms · Paused";
+      } else {
+        if (ccMs) ccMs.textContent = pauseMs.toFixed(2);
+        if (ccState) ccState.textContent = "LOCK RELEASED · ROUTING ON TARGET · 0 FAILED QUERIES";
+        if (ccMoved) ccMoved.textContent = "TARGET ACTIVE · 0 FAILED QUERIES";
+        if (ccPhase) ccPhase.textContent = "t+" + pauseMs.toFixed(2) + " ms · Released";
+      }
+    }
+
+    function playCutover() {
+      if (ccRaf) cancelAnimationFrame(ccRaf);
+      if (reducedMotion) { renderCutover(100); return; }
+      var t0 = performance.now();
+      var dur = 2400;
+      function step(now) {
+        var p = clamp((now - t0) / dur, 0, 1) * 100;
+        renderCutover(p);
+        if (p < 100) ccRaf = requestAnimationFrame(step);
+        else ccRaf = 0;
+      }
+      ccRaf = requestAnimationFrame(step);
+    }
+
+    if (ccScrub) {
+      ccScrub.addEventListener("input", function () {
+        if (ccRaf) { cancelAnimationFrame(ccRaf); ccRaf = 0; }
+        renderCutover(parseFloat(ccScrub.value));
+      });
+    }
+    if (ccReplay) ccReplay.addEventListener("click", playCutover);
+    renderCutover(100);
+  }
+
+  /* ---------- 13. Real Animated 10-Table Verify Panel (/tenantmove/) ---------- */
+  var verifyCard = $("#verify-card");
+  var vrunList = $("#vrun-list");
+  if (verifyCard && vrunList) {
+    var replayVerify = $("#replay-verify");
+    var vcStamp = $("#vc-stamp");
+    var vcStampText = $("#vc-stamp-text");
+    var vrunProgLabel = $("#vrun-progress-label");
+    var vrunRunId = $("#vrun-run-id");
+    var vrunOverallFill = $("#vrun-overall-fill");
+    var hashSrcEl = $("#hash-src");
+    var hashDstEl = $("#hash-dst");
+    var vRows = $$(".vrun-row", vrunList);
+    var runCount = 1;
+    var verifyTimers = [];
+    var verifyRafs = [];
+
+    function randomHex(bytes) {
+      var arr = new Uint8Array(bytes);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (var i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      var out = "";
+      for (var j = 0; j < arr.length; j++) out += arr[j].toString(16).padStart(2, "0");
+      return out;
+    }
+
+    function shortHex(h) { return h.slice(0, 8) + "…" + h.slice(-4); }
+    function fmt128(h) { return h.slice(0, 8) + " " + h.slice(8, 16) + " " + h.slice(16, 24) + " " + h.slice(24, 32); }
+
+    function clearVerifyRun() {
+      verifyTimers.forEach(clearTimeout);
+      verifyRafs.forEach(cancelAnimationFrame);
+      verifyTimers = [];
+      verifyRafs = [];
+    }
+
+    function runVerifyAnimation() {
+      clearVerifyRun();
+      runCount++;
+      var total = vRows.length;
+      var tableDigests = vRows.map(function () { return randomHex(16); });
+      var aggDigest = randomHex(16);
+
+      if (vrunRunId) vrunRunId.textContent = "Run #" + runCount + " · fresh illustrative digests";
+
+      if (reducedMotion) {
+        vRows.forEach(function (row, i) {
+          row.classList.remove("is-queued", "is-hashing");
+          row.classList.add("is-match");
+          var bar = $(".vr-prog i", row);
+          if (bar) bar.style.width = "100%";
+          var sh = shortHex(tableDigests[i]);
+          var sEl = $('.vr-hash[data-side="src"]', row);
+          var dEl = $('.vr-hash[data-side="dst"]', row);
+          var stEl = $(".vr-st", row);
+          if (sEl) sEl.textContent = sh;
+          if (dEl) dEl.textContent = sh;
+          if (stEl) stEl.textContent = "MATCH";
+        });
+        if (vrunOverallFill) vrunOverallFill.style.width = "100%";
+        if (vrunProgLabel) vrunProgLabel.textContent = total + " / " + total + " tables matched · 0 orphans";
+        if (hashSrcEl) hashSrcEl.textContent = fmt128(aggDigest);
+        if (hashDstEl) hashDstEl.textContent = fmt128(aggDigest);
+        if (vcStamp) vcStamp.classList.remove("is-running");
+        if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
+        return;
+      }
+
+      // Reset all 10 tables to QUEUED
+      if (vcStamp) vcStamp.classList.add("is-running");
+      if (vcStampText) vcStampText.textContent = "HASHING 10 TABLES…";
+      if (vrunOverallFill) vrunOverallFill.style.width = "0%";
+      if (vrunProgLabel) vrunProgLabel.textContent = "0 / " + total + " tables matched · computing checksums…";
+      if (hashSrcEl) hashSrcEl.textContent = "computing 128-bit snapshot…";
+      if (hashDstEl) hashDstEl.textContent = "computing 128-bit snapshot…";
+
+      vRows.forEach(function (row) {
+        row.classList.remove("is-match", "is-hashing");
+        row.classList.add("is-queued");
+        var bar = $(".vr-prog i", row);
+        if (bar) bar.style.width = "0%";
+        var sEl = $('.vr-hash[data-side="src"]', row);
+        var dEl = $('.vr-hash[data-side="dst"]', row);
+        var stEl = $(".vr-st", row);
+        if (sEl) sEl.textContent = "············";
+        if (dEl) dEl.textContent = "············";
+        if (stEl) stEl.textContent = "QUEUED";
+      });
+
+      var completed = 0;
+      var staggerMs = 210;
+      var rowDurMs = 360;
+
+      vRows.forEach(function (row, i) {
+        var tid = setTimeout(function () {
+          row.classList.remove("is-queued");
+          row.classList.add("is-hashing");
+          var bar = $(".vr-prog i", row);
+          var sEl = $('.vr-hash[data-side="src"]', row);
+          var dEl = $('.vr-hash[data-side="dst"]', row);
+          var stEl = $(".vr-st", row);
+          if (stEl) stEl.textContent = "HASHING";
+
+          var t0 = performance.now();
+          function step(now) {
+            var p = clamp((now - t0) / rowDurMs, 0, 1);
+            if (bar) bar.style.width = Math.round(p * 100) + "%";
+            if (p < 1) {
+              if (sEl) sEl.textContent = shortHex(randomHex(8));
+              if (dEl) dEl.textContent = shortHex(randomHex(8));
+              verifyRafs.push(requestAnimationFrame(step));
+            } else {
+              var finalShort = shortHex(tableDigests[i]);
+              if (sEl) sEl.textContent = finalShort;
+              if (dEl) dEl.textContent = finalShort;
+              row.classList.remove("is-hashing");
+              row.classList.add("is-match");
+              if (stEl) stEl.textContent = "MATCH";
+              completed++;
+              var overallPct = Math.round((completed / total) * 100);
+              if (vrunOverallFill) vrunOverallFill.style.width = overallPct + "%";
+              if (completed < total) {
+                if (vrunProgLabel) vrunProgLabel.textContent = completed + " / " + total + " tables matched · computing checksums…";
+                if (hashSrcEl) hashSrcEl.textContent = fmt128(randomHex(16));
+                if (hashDstEl) hashDstEl.textContent = fmt128(randomHex(16));
+              } else {
+                if (vrunProgLabel) vrunProgLabel.textContent = total + " / " + total + " tables matched · 0 orphans";
+                if (hashSrcEl) hashSrcEl.textContent = fmt128(aggDigest);
+                if (hashDstEl) hashDstEl.textContent = fmt128(aggDigest);
+                if (vcStamp) vcStamp.classList.remove("is-running");
+                if (vcStampText) vcStampText.textContent = "VERIFIED · FULL HASH PASSED";
+                var live = $("#live");
+                if (live) live.textContent = "Illustrative 10-table hash check complete: full hash passed, 0 orphans.";
+              }
+            }
+          }
+          verifyRafs.push(requestAnimationFrame(step));
+        }, i * staggerMs);
+        verifyTimers.push(tid);
+      });
+    }
+
+    if (replayVerify) replayVerify.addEventListener("click", runVerifyAnimation);
+
+    // Auto-run once when scrolled into view (non-reduced motion)
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      var vAutoDone = false;
+      var vIO = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !vAutoDone) {
+          vAutoDone = true;
+          vIO.disconnect();
+          runVerifyAnimation();
+        }
+      }, { threshold: 0.25 });
+      vIO.observe(verifyCard);
+    }
+  }
+
+  /* ---------- 14. Errata Filter ---------- */
+  var filterBtns = $$(".err-tools [data-filter]");
+  var errItems = $$(".err");
+  if (filterBtns.length && errItems.length) {
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var f = btn.getAttribute("data-filter");
+        filterBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        errItems.forEach(function (li) {
+          var show = f === "all" || li.getAttribute("data-state") === f;
+          li.hidden = !show;
+        });
+      });
     });
-    if (pts.length) showPt(pts[5] || pts[0]);
   }
 })();
